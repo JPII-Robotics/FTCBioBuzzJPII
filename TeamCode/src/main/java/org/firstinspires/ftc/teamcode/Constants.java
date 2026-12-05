@@ -65,5 +65,5 @@ public class Constants {
     // ----- Misc -----
     public static final Size CAMERA_RESOLUTION = new Size(640, 480);
 
-    public static final double INTAKE_POWER = 0.3;
+    public static final double INTAKE_POWER = 0.5;
 }
