@@ -22,8 +22,7 @@ public class Auto extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        Robot robot = new Robot(hardwareMap, gamepad1);
-        // AutoDriving sets the wheels to BRAKE for every move, so the robot stops hard.
+        Robot robot = new Robot(this);
         AutoDriving drive = robot.autoDriving;
 
         boolean strafeRight = true;
@@ -49,12 +48,11 @@ public class Auto extends LinearOpMode {
         }
 
         // 1) Forward off the wall.
-        drive.driveInches(Constants.AUTO_FORWARD_INCHES, this);
-        sleep(250); // let the robot settle so the strafe starts from a stop
+        drive.driveInches(Constants.AUTO_FORWARD_INCHES);
 
         // 2) Strafe to the park spot.
         double strafe = strafeRight ? Constants.AUTO_STRAFE_INCHES : -Constants.AUTO_STRAFE_INCHES;
-        drive.strafeInches(strafe, this);
+        drive.strafeInches(strafe);
 
         telemetry.addData("Status", "Parked");
         telemetry.update();

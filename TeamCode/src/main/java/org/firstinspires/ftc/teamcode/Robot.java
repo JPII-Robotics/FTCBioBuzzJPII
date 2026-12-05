@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
@@ -20,7 +21,11 @@ import org.firstinspires.ftc.teamcode.subsystems.Vision;
 public class Robot {
 
     public final TankDriving tankDriving; // TeleOp driving (gamepad)
-    public final AutoDriving autoDriving; // Autonomous driving (encoder distances)
+    /**
+     * Autonomous driving (encoder distances). Only built by {@link #Robot(LinearOpMode)};
+     * null in TeleOp, which uses tankDriving instead.
+     */
+    public final AutoDriving autoDriving;
     public final Intake intake;
 
     /**
@@ -30,11 +35,22 @@ public class Robot {
     public final Vision vision;
 
     /**
-     * Finds the hardware and gives specific hardware to subsystems that need it.
+     * For TeleOp and tests. Finds the hardware and gives specific hardware to subsystems.
      *
      * @param hardwareMap is given
      */
     public Robot(HardwareMap hardwareMap, Gamepad gamepad) {
+        this(hardwareMap, gamepad, null);
+    }
+
+    /**
+     * For Autonomous (any LinearOpMode that drives with autoDriving). Call as new Robot(this).
+     */
+    public Robot(LinearOpMode opMode) {
+        this(opMode.hardwareMap, opMode.gamepad1, opMode);
+    }
+
+    private Robot(HardwareMap hardwareMap, Gamepad gamepad, LinearOpMode opMode) {
         // ----- Hardware Lookup -----
         DcMotor[] dcMotors = new DcMotor[4];
         dcMotors[0] = hardwareMap.get(DcMotor.class, Constants.WheelBR);
@@ -56,7 +72,7 @@ public class Robot {
 
         // ----- Building Subsystems -----
         tankDriving = new TankDriving(gamepad, dcMotors);
-        autoDriving = new AutoDriving(dcMotors);
+        autoDriving = opMode != null ? new AutoDriving(dcMotors, opMode) : null;
         intake = new Intake(intakeMotor);
         vision = buildVision(webcamName);
     }

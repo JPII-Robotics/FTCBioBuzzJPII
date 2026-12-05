@@ -13,17 +13,23 @@ import org.firstinspires.ftc.teamcode.Constants;
  * <p>
  * Uses the same four drive motors as TankDriving (TeleOp). Motor directions are set once in
  * Robot, so "positive power = forward" on every wheel here too.
+ * <p>
+ * Built by Robot when the OpMode does new Robot(this), so the moves can check
+ * opModeIsActive() and show telemetry without the OpMode passing itself in every time.
  */
 public class AutoDriving {
     private final DcMotor Br;
     private final DcMotor Bl;
     private final DcMotor Fr;
     private final DcMotor Fl;
+    private final LinearOpMode opMode;
 
     /**
      * @param dcMotors drive motors in the order Robot looks them up: BR, BL, FR, FL
+     * @param opMode   the running OpMode, so moves can check opModeIsActive()
      */
-    public AutoDriving(DcMotor[] dcMotors) {
+    public AutoDriving(DcMotor[] dcMotors, LinearOpMode opMode) {
+        this.opMode = opMode;
         this.Br = dcMotors[0];
         this.Bl = dcMotors[1];
         this.Fr = dcMotors[2];
@@ -34,34 +40,33 @@ public class AutoDriving {
      * Drives straight forward or backward.
      *
      * @param inches positive = forward, negative = backward
-     * @param opMode the running OpMode, so we can check opModeIsActive()
      */
-    public void driveInches(double inches, LinearOpMode opMode) {
+    public void driveInches(double inches) {
         int ticks = (int) Math.round(inches * Constants.DRIVE_COUNTS_PER_INCH);
         // All four wheels turn the same way.
-        moveWheels(ticks, ticks, ticks, ticks, opMode);
+        moveWheels(ticks, ticks, ticks, ticks);
     }
 
     /**
      * Strafes sideways.
      *
      * @param inches positive = right, negative = left
-     * @param opMode the running OpMode, so we can check opModeIsActive()
      */
-    public void strafeInches(double inches, LinearOpMode opMode) {
+    public void strafeInches(double inches) {
         int ticks = (int) Math.round(inches * Constants.DRIVE_COUNTS_PER_INCH * Constants.STRAFE_CORRECTION);
         // Strafe right: Fl and Br forward, Fr and Bl backward (same as TankDriving.updateLoop()).
-        moveWheels(ticks, -ticks, -ticks, ticks, opMode);
+        moveWheels(ticks, -ticks, -ticks, ticks);
     }
 
     /**
      * Shared by driveInches and strafeInches. Sends each wheel to its target (in encoder ticks)
      * and waits until it gets there, the timeout passes, or the OpMode is stopped.
+     * Then pauses AUTO_SETTLE_MS so the next move starts from a full stop.
      * <p>
      * Power ramps from AUTO_MIN_POWER up to AUTO_MAX_POWER over the first AUTO_RAMP_UP_INCHES,
      * then back down to AUTO_MIN_POWER over the last AUTO_RAMP_DOWN_INCHES.
      */
-    private void moveWheels(int flTarget, int frTarget, int blTarget, int brTarget, LinearOpMode opMode) {
+    private void moveWheels(int flTarget, int frTarget, int blTarget, int brTarget) {
         DcMotor[] motors = {Fl, Fr, Bl, Br};
         int[] targets = {flTarget, frTarget, blTarget, brTarget};
 
@@ -117,5 +122,6 @@ public class AutoDriving {
             motor.setPower(0);
             motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         }
+        opMode.sleep(Constants.AUTO_SETTLE_MS);
     }
 }

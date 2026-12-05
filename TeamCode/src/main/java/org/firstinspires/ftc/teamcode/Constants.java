@@ -34,11 +34,15 @@ public class Constants {
     public static final double DRIVE_GEAR_RATIO = 12.7;      // motor turns per wheel turn
     // Swyft Drive v2 mecanum wheels, 110 mm.
     public static final double WHEEL_DIAMETER_INCHES = 110.0 / 25.4;
-    public static final double DRIVE_COUNTS_PER_INCH =
-            (DRIVE_TICKS_PER_REV * DRIVE_GEAR_RATIO) / (WHEEL_DIAMETER_INCHES * Math.PI);
-    // Mecanum wheels travel less sideways than forward. Raise this if strafes come up short
-    // (e.g. asked for 24 in, got 20 in -> 24 / 20 = 1.2).
+    // CALIBRATE with the TuneAutoDriving test OpMode: it tells you the new numbers to put here.
+    // Forward/back: robot goes too far -> smaller, comes up short -> bigger. Tune this FIRST.
+    public static final double DRIVE_DISTANCE_CORRECTION = 1.0;
+    // Mecanum wheels travel less sideways than forward, so strafing gets its own correction.
+    // Tune this AFTER DRIVE_DISTANCE_CORRECTION.
     public static final double STRAFE_CORRECTION = 1.1;
+    public static final double DRIVE_COUNTS_PER_INCH =
+            (DRIVE_TICKS_PER_REV * DRIVE_GEAR_RATIO) / (WHEEL_DIAMETER_INCHES * Math.PI)
+                    * DRIVE_DISTANCE_CORRECTION;
 
     // ----- Autonomous park -----
     // Measure on the field from our starting spot. One field tile is about 23.5 in.
@@ -53,6 +57,10 @@ public class Constants {
     public static final double AUTO_RAMP_DOWN_INCHES = 10.0;
     // Give up on a single move after this long (stalled wheel or unplugged encoder).
     public static final double AUTO_MOVE_TIMEOUT_SECONDS = 6.0;
+    // Pause after every move so the next one starts from a full stop.
+    public static final long AUTO_SETTLE_MS = 250;
+    // How far TuneAutoDriving drives/strafes per test. Longer = more accurate calibration.
+    public static final double TUNE_TEST_INCHES = 12.0;
 
     // ----- Misc -----
     public static final Size CAMERA_RESOLUTION = new Size(640, 480);
