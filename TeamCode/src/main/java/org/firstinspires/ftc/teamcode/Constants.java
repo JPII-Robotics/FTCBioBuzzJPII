@@ -27,15 +27,11 @@ public class Constants {
     public static final DcMotor.ZeroPowerBehavior DRIVE_ZERO_POWER_DEFAULT = DcMotor.ZeroPowerBehavior.BRAKE;
 
     // ----- Drivetrain encoders (used by Auto) -----
-    // Drive motors: goBILDA 5203 Yellow Jacket. Ticks/rev depends on the gearbox ratio, which is
-    // printed on the motor label (RPM) and is the last part of the part number 5203-2402-00XX:
-    //   1150 RPM (5.2:1,  ...0005) = 145.1      435 RPM (13.7:1, ...0014) = 384.5
-    //    312 RPM (19.2:1, ...0019) = 537.7      223 RPM (26.9:1, ...0027) = 751.8
-    // SET THIS TO MATCH OUR MOTORS. The Auto shows the Control Hub's configured ticks/rev
-    // during INIT so you can compare.
-    public static final double DRIVE_TICKS_PER_REV = 537.7;
-    // > 1 only if there are gears/belts between the motor and the wheel (e.g. 2.0 for 2:1 down).
-    public static final double DRIVE_GEAR_RATIO = 1.0;
+    // Swyft Drive v2: 6000 RPM goBILDA motor, geared down 12.7:1 to the wheel.
+    // The encoder sits on the motor itself and counts 28 ticks per MOTOR turn,
+    // so one WHEEL turn = 28 x 12.7 = 355.6 ticks.
+    public static final double DRIVE_TICKS_PER_REV = 28.0;   // at the motor shaft
+    public static final double DRIVE_GEAR_RATIO = 12.7;      // motor turns per wheel turn
     // Swyft Drive v2 mecanum wheels, 110 mm.
     public static final double WHEEL_DIAMETER_INCHES = 110.0 / 25.4;
     public static final double DRIVE_COUNTS_PER_INCH =

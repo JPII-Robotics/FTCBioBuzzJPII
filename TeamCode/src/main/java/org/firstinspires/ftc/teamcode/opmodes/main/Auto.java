@@ -43,8 +43,7 @@ public class Auto extends LinearOpMode {
             telemetry.addData("Change it", "X = left, B = right");
             telemetry.addData("Path", "forward %.1f in, then strafe %.1f in",
                     Constants.AUTO_FORWARD_INCHES, Constants.AUTO_STRAFE_INCHES);
-            telemetry.addData("Ticks/rev", "Constants %.1f, configured motor %.1f",
-                    Constants.DRIVE_TICKS_PER_REV, drive.configuredTicksPerRev());
+            telemetry.addData("Encoder ticks per inch", "%.1f", Constants.DRIVE_COUNTS_PER_INCH);
             telemetry.update();
         }
 

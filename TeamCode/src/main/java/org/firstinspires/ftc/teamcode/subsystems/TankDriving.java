@@ -137,14 +137,6 @@ public class TankDriving {
     }
 
     /**
-     * @return Ticks per revolution of the front-left motor, as set in the Control Hub
-     * configuration. Used to sanity check Constants.DRIVE_TICKS_PER_REV.
-     */
-    public double configuredTicksPerRev() {
-        return Fl.getMotorType().getTicksPerRev();
-    }
-
-    /**
      * Autonomous only. Drives straight forward or backward using the wheel encoders.
      * Speeds up and slows down smoothly (see the AUTO_RAMP constants) so the wheels don't slip.
      *
