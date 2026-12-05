@@ -59,6 +59,11 @@ public class TeleOp extends OpMode {
                     gamepad1.bWasPressed(),
                     gamepad1.xWasPressed(),
                     gamepad1.yWasPressed());
+
+            // D-pad up flips brake on/off (one flip per press)
+            if (gamepad1.dpadUpWasPressed()) {
+                tankDriving.setBrake(!tankDriving.isBrakeOn());
+            }
         }
 
         // Button guide for the driver, shown on the Driver Station
@@ -68,11 +73,13 @@ public class TeleOp extends OpMode {
         telemetry.addData("RT / LT", "Strafe right / left");
         telemetry.addData("A / B", "Drive speed up / down");
         telemetry.addData("X / Y", "Turn speed up / down");
+        telemetry.addData("D-pad up", "Brake on / off");
 
         if (tankDriving != null) {
             telemetry.addLine("--- Drive ---");
             telemetry.addData("Drive speed", "%.0f%%", tankDriving.getSpeedMultiplier() * 100);
             telemetry.addData("Turn speed", "%.0f%%", tankDriving.getTurnMultiplier() * 100);
+            telemetry.addData("Brake", tankDriving.isBrakeOn() ? "ON (stops hard)" : "OFF (coasts)");
         }
         telemetry.addData("Run time", "%.1f s", runtime.seconds());
     }
