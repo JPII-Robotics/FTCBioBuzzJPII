@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.TankDriving;
 import org.firstinspires.ftc.teamcode.subsystems.Vision;
 
@@ -17,6 +18,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Vision;
 public class Robot {
 
     public final TankDriving tankDriving;
+    public final Intake intake;
 
     /**
      * Optional subsystem. Null when no webcam is configured or plugged in,
@@ -36,12 +38,14 @@ public class Robot {
         dcMotors[1] = hardwareMap.get(DcMotor.class, Constants.WheelBL);
         dcMotors[2] = hardwareMap.get(DcMotor.class, Constants.WheelFR);
         dcMotors[3] = hardwareMap.get(DcMotor.class, Constants.WheelFL);
+        DcMotor intakeMotor = hardwareMap.get(DcMotor.class, Constants.INTAKE_MOTOR);
 
         // tryGet returns null instead of throwing when the webcam isn't in the configuration
         WebcamName webcamName = hardwareMap.tryGet(WebcamName.class, Constants.WEBCAM_NAME);
 
         // ----- Building Subsystems -----
         tankDriving = new TankDriving(gamepad, dcMotors);
+        intake = new Intake(intakeMotor);
         vision = buildVision(webcamName);
     }
 

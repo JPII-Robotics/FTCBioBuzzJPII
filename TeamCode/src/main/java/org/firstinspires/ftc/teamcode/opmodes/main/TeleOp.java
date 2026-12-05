@@ -54,7 +54,8 @@ public class TeleOp extends OpMode {
         if (tankDriving != null) {
             tankDriving.updateLoop();
         }
-        if (gamepad1.aWasPressed())
+        // Intake runs only while dpad down is held, stops when released
+        robot.intake.setRunning(gamepad1.dpad_down);
     }
 
     /*
