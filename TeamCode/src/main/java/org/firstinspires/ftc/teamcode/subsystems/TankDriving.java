@@ -23,7 +23,7 @@ public class TankDriving {
     private final DcMotor Fr;
     private final DcMotor Fl;
 
-    // Scales forward/strafe (speed) and turning. Changed with updateSpeed / updateTurn.
+    // Scales forward/strafe (speed) and turning. Changed with updateMultipliers.
     private double speedMultiplier = Constants.DRIVE_MULTIPLIER_MAX;
     private double turnMultiplier = Constants.DRIVE_MULTIPLIER_MAX;
 
@@ -61,11 +61,35 @@ public class TankDriving {
     }
 
     /**
+     * Changes the speed and turn multipliers from button presses. Call once per loop
+     * with the "WasPressed" value of each button, so one press = one step.
+     *
+     * @param speedUp   raise drive speed one step
+     * @param speedDown lower drive speed one step
+     * @param turnUp    raise turn speed one step
+     * @param turnDown  lower turn speed one step
+     */
+    public void updateMultipliers(boolean speedUp, boolean speedDown, boolean turnUp, boolean turnDown) {
+        if (speedUp) {
+            updateSpeed(true);
+        }
+        if (speedDown) {
+            updateSpeed(false);
+        }
+        if (turnUp) {
+            updateTurn(true);
+        }
+        if (turnDown) {
+            updateTurn(false);
+        }
+    }
+
+    /**
      * Raises or lowers the drive (forward + strafe) speed by one step.
      *
      * @return the new speed multiplier
      */
-    public double updateSpeed(boolean increase) {
+    private double updateSpeed(boolean increase) {
         speedMultiplier = stepMultiplier(speedMultiplier, increase);
         return speedMultiplier;
     }
@@ -75,7 +99,7 @@ public class TankDriving {
      *
      * @return the new turn multiplier
      */
-    public double updateTurn(boolean increase) {
+    private double updateTurn(boolean increase) {
         turnMultiplier = stepMultiplier(turnMultiplier, increase);
         return turnMultiplier;
     }

@@ -53,18 +53,12 @@ public class TeleOp extends OpMode {
 
             // "WasPressed" is true for only ONE loop per press, so holding the
             // button changes the value once instead of every loop.
-            if (gamepad1.aWasPressed()) {
-                tankDriving.updateSpeed(true);
-            }
-            if (gamepad1.bWasPressed()) {
-                tankDriving.updateSpeed(false);
-            }
-            if (gamepad1.xWasPressed()) {
-                tankDriving.updateTurn(true);
-            }
-            if (gamepad1.yWasPressed()) {
-                tankDriving.updateTurn(false);
-            }
+            // A/B = drive speed up/down, X/Y = turn speed up/down
+            tankDriving.updateMultipliers(
+                    gamepad1.aWasPressed(),
+                    gamepad1.bWasPressed(),
+                    gamepad1.xWasPressed(),
+                    gamepad1.yWasPressed());
         }
 
         // Button guide for the driver, shown on the Driver Station
