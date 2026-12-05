@@ -54,7 +54,8 @@ public class Auto extends LinearOpMode {
         double strafe = strafeRight ? Constants.AUTO_STRAFE_INCHES : -Constants.AUTO_STRAFE_INCHES;
         drive.strafeInches(strafe);
 
-        telemetry.addData("Status", "Parked");
+        telemetry.addData("Status", drive.hasEncoderProblem()
+                ? "STOPPED EARLY: drive encoders not counting" : "Parked");
         telemetry.update();
 
         if (robot.hasVision()) {

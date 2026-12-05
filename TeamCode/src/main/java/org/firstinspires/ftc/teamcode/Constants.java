@@ -57,6 +57,9 @@ public class Constants {
     public static final double AUTO_RAMP_DOWN_INCHES = 10.0;
     // Give up on a single move after this long (stalled wheel or unplugged encoder).
     public static final double AUTO_MOVE_TIMEOUT_SECONDS = 6.0;
+    // Safety: if the encoders show less than half an inch of travel after this long,
+    // they aren't counting, so the move (and every later move) is cancelled.
+    public static final double AUTO_ENCODER_CHECK_SECONDS = 0.5;
     // Pause after every move so the next one starts from a full stop.
     public static final long AUTO_SETTLE_MS = 250;
     // How far TuneAutoDriving drives/strafes per test. Longer = more accurate calibration.

@@ -24,6 +24,10 @@ public class AutoDriving {
     private final DcMotor Fl;
     private final LinearOpMode opMode;
 
+    // Set when a move sees the wheels' encoders not counting. Every later move is skipped,
+    // because without encoders the motors would just run at full power until the timeout.
+    private boolean encoderProblem = false;
+
     /**
      * @param dcMotors drive motors in the order Robot looks them up: BR, BL, FR, FL
      * @param opMode   the running OpMode, so moves can check opModeIsActive()
@@ -67,6 +71,9 @@ public class AutoDriving {
      * then back down to AUTO_MIN_POWER over the last AUTO_RAMP_DOWN_INCHES.
      */
     private void moveWheels(int flTarget, int frTarget, int blTarget, int brTarget) {
+        if (encoderProblem) {
+            return; // an earlier move found the encoders not counting: don't move blind
+        }
         DcMotor[] motors = {Fl, Fr, Bl, Br};
         int[] targets = {flTarget, frTarget, blTarget, brTarget};
 
@@ -94,6 +101,16 @@ public class AutoDriving {
                     + Math.abs(Bl.getCurrentPosition()) + Math.abs(Br.getCurrentPosition())) / 4.0;
             double remaining = Math.max(totalTicks - traveled, 0);
 
+            // Safety: if the wheels have had power for a while but the encoders say we've barely
+            // moved, the encoders aren't counting (unplugged or wrong port). Stop instead of
+            // running blind at full power.
+            if (moveTimer.seconds() > Constants.AUTO_ENCODER_CHECK_SECONDS
+                    && totalTicks > 0
+                    && traveled < Constants.DRIVE_COUNTS_PER_INCH * 0.5) {
+                encoderProblem = true;
+                break;
+            }
+
             // Speeding up: power grows the farther we have gone from the start.
             double upPower = rampUpTicks > 0
                     ? minPower + (maxPower - minPower) * (traveled / rampUpTicks)
@@ -113,6 +130,7 @@ public class AutoDriving {
             opMode.telemetry.addData("Distance", "%.1f / %.1f in",
                     traveled / Constants.DRIVE_COUNTS_PER_INCH, totalTicks / Constants.DRIVE_COUNTS_PER_INCH);
             opMode.telemetry.addData("Time", "%.1f s", moveTimer.seconds());
+            addEncoderTelemetry(targets);
             opMode.telemetry.update();
         } while (opMode.opModeIsActive()
                 && moveTimer.seconds() < Constants.AUTO_MOVE_TIMEOUT_SECONDS
@@ -122,6 +140,49 @@ public class AutoDriving {
             motor.setPower(0);
             motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         }
+        if (encoderProblem) {
+            opMode.telemetry.addLine("STOPPED: drive encoders are not counting.");
+            opMode.telemetry.addLine("Check encoder cables, then run TestDriveEncoders.");
+            addEncoderTelemetry(targets);
+            opMode.telemetry.update();
+        }
         opMode.sleep(Constants.AUTO_SETTLE_MS);
+    }
+
+    /**
+     * @return True if a move stopped because the drive encoders weren't counting.
+     */
+    public boolean hasEncoderProblem() {
+        return encoderProblem;
+    }
+
+    /**
+     * Zeroes all four drive encoders. Used by TestDriveEncoders.
+     */
+    public void resetEncoders() {
+        DcMotor[] motors = {Fl, Fr, Bl, Br};
+        for (DcMotor motor : motors) {
+            motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        }
+    }
+
+    /**
+     * Adds each wheel's encoder reading to telemetry (caller does telemetry.update()).
+     *
+     * @param targets target ticks for FL, FR, BL, BR, or null to show readings only
+     */
+    public void addEncoderTelemetry(int[] targets) {
+        DcMotor[] motors = {Fl, Fr, Bl, Br};
+        String[] names = {"FL", "FR", "BL", "BR"};
+        for (int i = 0; i < motors.length; i++) {
+            int ticks = motors[i].getCurrentPosition();
+            if (targets != null) {
+                opMode.telemetry.addData(names[i] + " encoder", "%d / %d ticks", ticks, targets[i]);
+            } else {
+                opMode.telemetry.addData(names[i] + " encoder", "%d ticks (%.1f in)",
+                        ticks, ticks / Constants.DRIVE_COUNTS_PER_INCH);
+            }
+        }
     }
 }
