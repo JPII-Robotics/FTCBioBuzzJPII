@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.opmodes.main;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.Constants;
 import org.firstinspires.ftc.teamcode.Robot;
@@ -24,6 +25,9 @@ public class Auto extends LinearOpMode {
     public void runOpMode() {
         Robot robot = new Robot(hardwareMap, gamepad1);
         TankDriving drive = robot.tankDriving;
+
+        // Always BRAKE in Auto so the robot stops hard at the end of each move instead of coasting.
+        drive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         boolean strafeRight = true;
 
@@ -49,12 +53,12 @@ public class Auto extends LinearOpMode {
         }
 
         // 1) Forward off the wall.
-        drive.driveInches(Constants.AUTO_FORWARD_INCHES, 0, Constants.AUTO_DRIVE_POWER, this);
+        drive.driveInches(Constants.AUTO_FORWARD_INCHES, this);
         sleep(250); // let the robot settle so the strafe starts from a stop
 
         // 2) Strafe to the park spot.
         double strafe = strafeRight ? Constants.AUTO_STRAFE_INCHES : -Constants.AUTO_STRAFE_INCHES;
-        drive.driveInches(0, strafe, Constants.AUTO_DRIVE_POWER, this);
+        drive.strafeInches(strafe, this);
 
         telemetry.addData("Status", "Parked");
         telemetry.update();

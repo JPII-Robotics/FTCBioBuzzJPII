@@ -43,7 +43,13 @@ public class Constants {
     // Measure on the field from our starting spot. One field tile is about 23.5 in.
     public static final double AUTO_FORWARD_INCHES = 24.0;
     public static final double AUTO_STRAFE_INCHES = 24.0;
-    public static final double AUTO_DRIVE_POWER = 0.35;
+    // Speed in Auto. Power starts at MIN, ramps up to MAX over the first RAMP_UP inches
+    // (acceleration), then ramps back down to MIN over the last RAMP_DOWN inches (deceleration).
+    // Wheels slipping? Lower AUTO_MAX_POWER or make the ramps longer.
+    public static final double AUTO_MAX_POWER = 0.30;
+    public static final double AUTO_MIN_POWER = 0.10;
+    public static final double AUTO_RAMP_UP_INCHES = 8.0;
+    public static final double AUTO_RAMP_DOWN_INCHES = 10.0;
     // Give up on a single move after this long (stalled wheel or unplugged encoder).
     public static final double AUTO_MOVE_TIMEOUT_SECONDS = 6.0;
 
