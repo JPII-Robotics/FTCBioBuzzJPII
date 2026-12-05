@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
+import org.firstinspires.ftc.teamcode.Constants;
+
 /**
  * Intake: one motor that spins the 6 intake wheels to pull balls in.
  * Hold-to-run: TeleOp calls setRunning(true) while the button is held
@@ -10,7 +12,6 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
  */
 public class Intake {
     // Starting guess. Raise it if balls stall, lower it if they bounce out.
-    private static final double INTAKE_POWER = 0.7;
 
     private final DcMotor motor;
 
@@ -24,7 +25,7 @@ public class Intake {
 
     public void setRunning(boolean running) {
         if (running) {
-            motor.setPower(INTAKE_POWER);
+            motor.setPower(Constants.INTAKE_POWER);
         } else {
             motor.setPower(0);
         }
