@@ -4,12 +4,17 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
+import java.security.interfaces.RSAMultiPrimePrivateCrtKey;
+
 public class TankDriving {
     Gamepad gamepad;
     DcMotor Br;
     DcMotor Bl;
     DcMotor Fr;
     DcMotor Fl;
+
+    float speedMultiplier = 1;
+    float turnMultiplier = 1;
 
     public TankDriving(Gamepad gamepad, DcMotor[] dcMotors) {
         this.gamepad = gamepad;
@@ -20,8 +25,8 @@ public class TankDriving {
     }
 
     public void updateLoop() {
-        float y = -gamepad.left_stick_y;
-        float x = gamepad.right_stick_x;
+        float y = -gamepad.left_stick_y * speedMultiplier;
+        float x = gamepad.right_stick_x * turnMultiplier;
 
         float denominator = (float) Math.max(Math.abs(y) + Math.abs(x), 1.0);
 
@@ -38,5 +43,19 @@ public class TankDriving {
     private void leftPower(float power) {
         Bl.setPower(power);
         Fl.setPower(power);
+    }
+
+    public float updateSpeed(boolean increase) {
+        if (increase && speedMultiplier < 1) {
+            speedMultiplier += (float) 0.05;
+        } else if (speedMultiplier > 0) {
+            speedMultiplier -= (float) 0.05;
+        }
+
+        return speedMultiplier;
+    }
+
+    public float updateTurn(boolean increase) {
+        return turnMultiplier;
     }
 }

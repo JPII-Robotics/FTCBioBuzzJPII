@@ -54,6 +54,7 @@ public class TeleOp extends OpMode {
         if (tankDriving != null) {
             tankDriving.updateLoop();
         }
+        if (gamepad1.aWasPressed())
     }
 
     /*
