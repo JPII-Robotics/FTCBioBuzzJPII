@@ -27,12 +27,17 @@ public class Constants {
     public static final DcMotor.ZeroPowerBehavior DRIVE_ZERO_POWER_DEFAULT = DcMotor.ZeroPowerBehavior.BRAKE;
 
     // ----- Drivetrain encoders (used by Auto) -----
-    // CHECK THESE FOR OUR ROBOT. Defaults assume goBILDA 312 RPM motors (537.7 ticks/rev,
-    // no extra gearing) and goBILDA 104 mm mecanum wheels. The Auto shows the Control Hub's
-    // configured ticks/rev during INIT so you can compare.
+    // Drive motors: goBILDA 5203 Yellow Jacket. Ticks/rev depends on the gearbox ratio, which is
+    // printed on the motor label (RPM) and is the last part of the part number 5203-2402-00XX:
+    //   1150 RPM (5.2:1,  ...0005) = 145.1      435 RPM (13.7:1, ...0014) = 384.5
+    //    312 RPM (19.2:1, ...0019) = 537.7      223 RPM (26.9:1, ...0027) = 751.8
+    // SET THIS TO MATCH OUR MOTORS. The Auto shows the Control Hub's configured ticks/rev
+    // during INIT so you can compare.
     public static final double DRIVE_TICKS_PER_REV = 537.7;
-    public static final double DRIVE_GEAR_RATIO = 1.0; // > 1 if geared down after the motor
-    public static final double WHEEL_DIAMETER_INCHES = 104.0 / 25.4;
+    // > 1 only if there are gears/belts between the motor and the wheel (e.g. 2.0 for 2:1 down).
+    public static final double DRIVE_GEAR_RATIO = 1.0;
+    // Swyft Drive v2 mecanum wheels, 110 mm.
+    public static final double WHEEL_DIAMETER_INCHES = 110.0 / 25.4;
     public static final double DRIVE_COUNTS_PER_INCH =
             (DRIVE_TICKS_PER_REV * DRIVE_GEAR_RATIO) / (WHEEL_DIAMETER_INCHES * Math.PI);
     // Mecanum wheels travel less sideways than forward. Raise this if strafes come up short
