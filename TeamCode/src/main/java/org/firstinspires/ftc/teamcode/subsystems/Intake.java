@@ -7,12 +7,10 @@ import org.firstinspires.ftc.teamcode.Constants;
 
 /**
  * Intake: one motor that spins the 6 intake wheels to pull balls in.
- * Hold-to-run: TeleOp calls setRunning(true) while the button is held
- * and setRunning(false) when it is released.
+ * Hold-to-run: TeleOp calls update(...) every loop with the in / out buttons.
+ * Holding "in" pulls balls in, holding "out" spins the other way to push them out.
  */
 public class Intake {
-    // Starting guess. Raise it if balls stall, lower it if they bounce out.
-
     private final DcMotor motor;
 
     public Intake(DcMotor motor) {
@@ -23,9 +21,18 @@ public class Intake {
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
     }
 
-    public void setRunning(boolean running) {
-        if (running) {
+    /**
+     * Call once per loop.
+     *
+     * @param in  true while the "intake in" button is held
+     * @param out true while the "intake out" (reverse) button is held
+     *            If both or neither are held, the motor stops.
+     */
+    public void update(boolean in, boolean out) {
+        if (in && !out) {
             motor.setPower(Constants.INTAKE_POWER);
+        } else if (out && !in) {
+            motor.setPower(-Constants.INTAKE_POWER);
         } else {
             motor.setPower(0);
         }

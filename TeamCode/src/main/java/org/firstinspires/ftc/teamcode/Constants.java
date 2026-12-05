@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode;
 
 import android.util.Size;
 
+import com.qualcomm.robotcore.hardware.DcMotor;
+
 public class Constants {
     // ----- Hardware Names -----
     public static final String WheelBR = "WheelBR"; //ControlHub Motor 0
@@ -14,13 +16,15 @@ public class Constants {
     public static final String WEBCAM_NAME = "Webcam 1";
 
     // ----- Driving -----
-    // How much one press of A/B (drive speed) or X/Y (turn speed) changes the multiplier.
-    public static final double DRIVE_MULTIPLIER_STEP = 0.05;
-    // Multipliers never go below this, so the robot can always move.
-    public static final double DRIVE_MULTIPLIER_MIN = 0.20;
-    public static final double DRIVE_MULTIPLIER_MAX = 1.00;
-    // Drive speed and turn speed both start here when TeleOp starts (0.8 = 80%).
-    public static final double DRIVE_MULTIPLIER_START = 0.80;
+    // Speed presets. X cycles drive speed, A cycles turn speed: 100% -> 20% -> 50% -> 100% ...
+    public static final double[] DRIVE_SPEED_PRESETS = {0.20, 0.50, 1.00};
+    public static final double[] TURN_SPEED_PRESETS = {0.20, 0.50, 1.00};
+    // Which preset each starts on when TeleOp starts (0 = first in the list, 1 = second, ...)
+    public static final int DRIVE_SPEED_START_INDEX = 2;
+    public static final int TURN_SPEED_START_INDEX = 2;
+    // What the drive wheels do at zero power when TeleOp starts. D-pad up switches BRAKE <-> FLOAT.
+    // BRAKE = stops hard when the sticks are let go, FLOAT = coasts to a stop.
+    public static final DcMotor.ZeroPowerBehavior DRIVE_ZERO_POWER_DEFAULT = DcMotor.ZeroPowerBehavior.BRAKE;
 
     // ----- Misc -----
     public static final Size CAMERA_RESOLUTION = new Size(640, 480);

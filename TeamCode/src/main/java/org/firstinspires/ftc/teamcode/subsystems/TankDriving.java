@@ -22,12 +22,13 @@ public class TankDriving {
     private final DcMotor Fr;
     private final DcMotor Fl;
 
-    // Scales forward/strafe (speed) and turning. Changed with updateMultipliers.
-    private double speedMultiplier = Constants.DRIVE_MULTIPLIER_START;
-    private double turnMultiplier = Constants.DRIVE_MULTIPLIER_START;
+    // Which preset (index into Constants.DRIVE_SPEED_PRESETS / TURN_SPEED_PRESETS) is active.
+    // Changed with cycleSpeedPreset / cycleTurnPreset.
+    private int speedPresetIndex = Constants.DRIVE_SPEED_START_INDEX;
+    private int turnPresetIndex = Constants.TURN_SPEED_START_INDEX;
 
-    // True = wheels BRAKE (stop hard) at zero power, false = wheels FLOAT (coast).
-    private boolean brakeOn;
+    // What the wheels do at zero power: BRAKE (stop hard) or FLOAT (coast).
+    private DcMotor.ZeroPowerBehavior zeroPowerBehavior;
 
     public TankDriving(Gamepad gamepad, DcMotor[] dcMotors) {
         this.gamepad = gamepad;
@@ -43,8 +44,7 @@ public class TankDriving {
         Fr.setDirection(DcMotorSimple.Direction.REVERSE);
         Br.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        // Start with brake on, so the robot stops when the sticks are let go
-        setBrake(true);
+        setZeroPowerBehavior(Constants.DRIVE_ZERO_POWER_DEFAULT);
     }
 
     /**
@@ -57,10 +57,10 @@ public class TankDriving {
         // Scale forward + strafe together first, so moving diagonally is never
         // faster than the drive speed limit (just like straight or sideways).
         double moveDenominator = Math.max(Math.abs(forward) + Math.abs(strafe), 1.0);
-        forward = forward / moveDenominator * speedMultiplier;
-        strafe = strafe / moveDenominator * speedMultiplier;
+        forward = forward / moveDenominator * getSpeedMultiplier();
+        strafe = strafe / moveDenominator * getSpeedMultiplier();
 
-        double turn = gamepad.right_stick_x * turnMultiplier;
+        double turn = gamepad.right_stick_x * getTurnMultiplier();
 
         // If the sum is over 1, scale every wheel down by the same amount so
         // no power goes past 1.0 and the direction of travel stays the same.
@@ -73,68 +73,64 @@ public class TankDriving {
     }
 
     /**
-     * Changes the speed and turn multipliers from button presses. Call once per loop
-     * with the "WasPressed" value of each button, so one press = one step.
-     *
-     * @param speedUp   raise drive speed one step
-     * @param speedDown lower drive speed one step
-     * @param turnUp    raise turn speed one step
-     * @param turnDown  lower turn speed one step
+     * Moves drive speed to the next preset (20% -> 50% -> 100% -> back to 20%).
+     * Call once per button press.
      */
-    public void updateMultipliers(boolean speedUp, boolean speedDown, boolean turnUp, boolean turnDown) {
-        if (speedUp) {
-            speedMultiplier += Constants.DRIVE_MULTIPLIER_STEP;
-        }
-        if (speedDown) {
-            speedMultiplier -= Constants.DRIVE_MULTIPLIER_STEP;
-        }
-        if (turnUp) {
-            turnMultiplier += Constants.DRIVE_MULTIPLIER_STEP;
-        }
-        if (turnDown) {
-            turnMultiplier -= Constants.DRIVE_MULTIPLIER_STEP;
-        }
+    public void cycleSpeedPreset() {
+        speedPresetIndex = (speedPresetIndex + 1) % Constants.DRIVE_SPEED_PRESETS.length;
+    }
 
-        // Keep both multipliers between MIN and MAX
-        if (speedMultiplier > Constants.DRIVE_MULTIPLIER_MAX) {
-            speedMultiplier = Constants.DRIVE_MULTIPLIER_MAX;
-        }
-        if (speedMultiplier < Constants.DRIVE_MULTIPLIER_MIN) {
-            speedMultiplier = Constants.DRIVE_MULTIPLIER_MIN;
-        }
-        if (turnMultiplier > Constants.DRIVE_MULTIPLIER_MAX) {
-            turnMultiplier = Constants.DRIVE_MULTIPLIER_MAX;
-        }
-        if (turnMultiplier < Constants.DRIVE_MULTIPLIER_MIN) {
-            turnMultiplier = Constants.DRIVE_MULTIPLIER_MIN;
-        }
+    /**
+     * Moves turn speed to the next preset (20% -> 50% -> 100% -> back to 20%).
+     * Call once per button press.
+     */
+    public void cycleTurnPreset() {
+        turnPresetIndex = (turnPresetIndex + 1) % Constants.TURN_SPEED_PRESETS.length;
     }
 
     /**
      * Sets what all four wheels do when their power is 0.
      *
-     * @param on true = BRAKE (stop hard), false = FLOAT (coast to a stop)
+     * @param behavior BRAKE (stop hard) or FLOAT (coast to a stop)
      */
-    public void setBrake(boolean on) {
-        brakeOn = on;
-        DcMotor.ZeroPowerBehavior behavior =
-                on ? DcMotor.ZeroPowerBehavior.BRAKE : DcMotor.ZeroPowerBehavior.FLOAT;
-
+    public void setZeroPowerBehavior(DcMotor.ZeroPowerBehavior behavior) {
+        zeroPowerBehavior = behavior;
         Fl.setZeroPowerBehavior(behavior);
         Bl.setZeroPowerBehavior(behavior);
         Fr.setZeroPowerBehavior(behavior);
         Br.setZeroPowerBehavior(behavior);
     }
 
-    public boolean isBrakeOn() {
-        return brakeOn;
+    /**
+     * Switches between BRAKE and FLOAT. Call once per button press.
+     */
+    public void toggleZeroPowerBehavior() {
+        if (zeroPowerBehavior == DcMotor.ZeroPowerBehavior.BRAKE) {
+            setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        } else {
+            setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        }
+    }
+
+    public DcMotor.ZeroPowerBehavior getZeroPowerBehavior() {
+        return zeroPowerBehavior;
     }
 
     public double getSpeedMultiplier() {
-        return speedMultiplier;
+        return Constants.DRIVE_SPEED_PRESETS[speedPresetIndex];
     }
 
     public double getTurnMultiplier() {
-        return turnMultiplier;
+        return Constants.TURN_SPEED_PRESETS[turnPresetIndex];
+    }
+
+    /** Preset number for telemetry, starting at 1 (e.g. 2 means "mode 2 of 3"). */
+    public int getSpeedPresetNumber() {
+        return speedPresetIndex + 1;
+    }
+
+    /** Preset number for telemetry, starting at 1 (e.g. 2 means "mode 2 of 3"). */
+    public int getTurnPresetNumber() {
+        return turnPresetIndex + 1;
     }
 }

@@ -1,8 +1,10 @@
 package org.firstinspires.ftc.teamcode.opmodes.main;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.Constants;
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.subsystems.TankDriving;
 
@@ -25,7 +27,6 @@ public class TeleOp extends OpMode {
     public void init() {
         robot = new Robot(hardwareMap, gamepad1);
         this.tankDriving = robot.tankDriving;
-        telemetry.addData("Vision", robot.hasVision() ? "Webcam found" : "No webcam, disabled");
     }
 
     /*
@@ -33,6 +34,11 @@ public class TeleOp extends OpMode {
      */
     @Override
     public void init_loop() {
+        // Show the controls and starting speeds while waiting for START
+        telemetry.addLine("Ready - press START");
+        telemetry.addData("Vision", robot.hasVision() ? "Webcam found" : "No webcam, disabled");
+        addControlsTelemetry();
+        addDriveTelemetry();
     }
 
     /*
@@ -48,44 +54,91 @@ public class TeleOp extends OpMode {
      */
     @Override
     public void loop() {
-        if (tankDriving != null) {
-            tankDriving.updateLoop();
+        tankDriving.updateLoop();
 
-            // "WasPressed" is true for only ONE loop per press, so holding the
-            // button changes the value once instead of every loop.
-            // A/B = drive speed up/down, X/Y = turn speed up/down
-            tankDriving.updateMultipliers(
-                    gamepad1.aWasPressed(),
-                    gamepad1.bWasPressed(),
-                    gamepad1.xWasPressed(),
-                    gamepad1.yWasPressed());
-
-            // D-pad up flips brake on/off (one flip per press)
-            if (gamepad1.dpadUpWasPressed()) {
-                tankDriving.setBrake(!tankDriving.isBrakeOn());
-            }
+        // "WasPressed" is true for only ONE loop per press, so holding the
+        // button moves one preset instead of changing every loop.
+        // X = next drive speed preset, A = next turn speed preset
+        if (gamepad1.xWasPressed()) {
+            tankDriving.cycleSpeedPreset();
+        }
+        if (gamepad1.aWasPressed()) {
+            tankDriving.cycleTurnPreset();
         }
 
-        // Intake runs only while dpad down is held, stops when released
-        robot.intake.setRunning(gamepad1.dpad_down);
+        // D-pad up switches the drive wheels between BRAKE and FLOAT (one switch per press)
+        if (gamepad1.dpadUpWasPressed()) {
+            tankDriving.toggleZeroPowerBehavior();
+        }
 
-        // Button guide for the driver, shown on the Driver Station
+        // Intake runs only while a button is held: Y = in, B = out (reverse)
+        robot.intake.update(gamepad1.y, gamepad1.b);
+
+        addDriveTelemetry();
+        String intakeState = "stopped";
+        if (gamepad1.y && !gamepad1.b) {
+            intakeState = "IN";
+        } else if (gamepad1.b && !gamepad1.y) {
+            intakeState = "OUT";
+        }
+        telemetry.addData("Intake", intakeState);
+        telemetry.addData("Run time", "%.1f s", runtime.seconds());
+        addControlsTelemetry();
+    }
+
+    /**
+     * Button guide for the driver, shown on the Driver Station during INIT and while running.
+     * If you change a button in loop(), change it here too.
+     */
+    private void addControlsTelemetry() {
         telemetry.addLine("--- Controls ---");
         telemetry.addData("Left stick", "Drive forward / back");
         telemetry.addData("Right stick", "Turn");
         telemetry.addData("RT / LT", "Strafe right / left");
-        telemetry.addData("A / B", "Drive speed up / down");
-        telemetry.addData("X / Y", "Turn speed up / down");
-        telemetry.addData("D-pad up", "Brake on / off");
-        telemetry.addData("D-pad down (hold)", "Intake");
+        telemetry.addData("X", "Drive speed mode (" + presetList(Constants.DRIVE_SPEED_PRESETS) + ")");
+        telemetry.addData("A", "Turn speed mode (" + presetList(Constants.TURN_SPEED_PRESETS) + ")");
+        telemetry.addData("Y (hold)", "Intake in");
+        telemetry.addData("B (hold)", "Intake out (reverse)");
+        telemetry.addData("D-pad up", "Drive zero power mode BRAKE / FLOAT");
+    }
 
-        if (tankDriving != null) {
-            telemetry.addLine("--- Drive ---");
-            telemetry.addData("Drive speed", "%.0f%%", tankDriving.getSpeedMultiplier() * 100);
-            telemetry.addData("Turn speed", "%.0f%%", tankDriving.getTurnMultiplier() * 100);
-            telemetry.addData("Brake", tankDriving.isBrakeOn() ? "ON (stops hard)" : "OFF (coasts)");
+    /** Current drive speed / turn speed modes and drive zero power mode. */
+    private void addDriveTelemetry() {
+        telemetry.addLine("--- Drive ---");
+        telemetry.addData("Drive speed", "%.0f%% (mode %d of %d)",
+                tankDriving.getSpeedMultiplier() * 100,
+                tankDriving.getSpeedPresetNumber(),
+                Constants.DRIVE_SPEED_PRESETS.length);
+        telemetry.addData("Turn speed", "%.0f%% (mode %d of %d)",
+                tankDriving.getTurnMultiplier() * 100,
+                tankDriving.getTurnPresetNumber(),
+                Constants.TURN_SPEED_PRESETS.length);
+        telemetry.addData("Zero power mode", "%s (default %s)",
+                describe(tankDriving.getZeroPowerBehavior()),
+                Constants.DRIVE_ZERO_POWER_DEFAULT);
+    }
+
+    /** "BRAKE (stops hard)" or "FLOAT (coasts)" for telemetry. */
+    private static String describe(DcMotor.ZeroPowerBehavior behavior) {
+        if (behavior == DcMotor.ZeroPowerBehavior.BRAKE) {
+            return "BRAKE (stops hard)";
         }
-        telemetry.addData("Run time", "%.1f s", runtime.seconds());
+        if (behavior == DcMotor.ZeroPowerBehavior.FLOAT) {
+            return "FLOAT (coasts)";
+        }
+        return behavior.toString();
+    }
+
+    /** Turns {0.2, 0.5, 1.0} into "20/50/100%" for the controls list. */
+    private static String presetList(double[] presets) {
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < presets.length; i++) {
+            if (i > 0) {
+                text.append("/");
+            }
+            text.append(Math.round(presets[i] * 100));
+        }
+        return text.append("%").toString();
     }
 
     /*
