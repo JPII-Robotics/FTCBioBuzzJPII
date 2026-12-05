@@ -1,8 +1,10 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Constants;
 
@@ -132,5 +134,67 @@ public class TankDriving {
     /** Preset number for telemetry, starting at 1 (e.g. 2 means "mode 2 of 3"). */
     public int getTurnPresetNumber() {
         return turnPresetIndex + 1;
+    }
+
+    /**
+     * @return Ticks per revolution of the front-left motor, as set in the Control Hub
+     * configuration. Used to sanity check Constants.DRIVE_TICKS_PER_REV.
+     */
+    public double configuredTicksPerRev() {
+        return Fl.getMotorType().getTicksPerRev();
+    }
+
+    /**
+     * Autonomous only. Drives a set distance using the wheel encoders, then stops.
+     * Waits here until the move finishes, the timeout passes, or the OpMode is stopped.
+     *
+     * @param forwardInches positive = forward, negative = backward
+     * @param strafeInches  positive = right, negative = left
+     * @param power         0 to 1, how fast to drive (slow = less wheel slip)
+     * @param opMode        the running OpMode, so we can check opModeIsActive()
+     */
+    public void driveInches(double forwardInches, double strafeInches, double power, LinearOpMode opMode) {
+        int forwardTicks = (int) Math.round(forwardInches * Constants.DRIVE_COUNTS_PER_INCH);
+        int strafeTicks = (int) Math.round(
+                strafeInches * Constants.DRIVE_COUNTS_PER_INCH * Constants.STRAFE_CORRECTION);
+
+        // Same wheel math as updateLoop(): Fl and Br get +strafe, Bl and Fr get -strafe.
+        DcMotor[] motors = {Fl, Fr, Bl, Br};
+        int[] targets = {
+                forwardTicks + strafeTicks,  // Fl
+                forwardTicks - strafeTicks,  // Fr
+                forwardTicks - strafeTicks,  // Bl
+                forwardTicks + strafeTicks   // Br
+        };
+
+        for (int i = 0; i < motors.length; i++) {
+            motors[i].setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            // Target must be set before switching to RUN_TO_POSITION or the SDK throws.
+            motors[i].setTargetPosition(targets[i]);
+            motors[i].setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        }
+
+        ElapsedTime moveTimer = new ElapsedTime();
+        for (DcMotor motor : motors) {
+            motor.setPower(Math.abs(power));
+        }
+
+        // Stop as soon as any wheel arrives (same as the SDK encoder sample), or on timeout.
+        while (opMode.opModeIsActive()
+                && moveTimer.seconds() < Constants.AUTO_MOVE_TIMEOUT_SECONDS
+                && Fl.isBusy() && Fr.isBusy() && Bl.isBusy() && Br.isBusy()) {
+            opMode.telemetry.addData("Move", "fwd %.1f in, strafe %.1f in", forwardInches, strafeInches);
+            opMode.telemetry.addData("FL", "%d / %d", Fl.getCurrentPosition(), targets[0]);
+            opMode.telemetry.addData("FR", "%d / %d", Fr.getCurrentPosition(), targets[1]);
+            opMode.telemetry.addData("BL", "%d / %d", Bl.getCurrentPosition(), targets[2]);
+            opMode.telemetry.addData("BR", "%d / %d", Br.getCurrentPosition(), targets[3]);
+            opMode.telemetry.addData("Time", "%.1f s", moveTimer.seconds());
+            opMode.telemetry.update();
+        }
+
+        for (DcMotor motor : motors) {
+            motor.setPower(0);
+            motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        }
     }
 }

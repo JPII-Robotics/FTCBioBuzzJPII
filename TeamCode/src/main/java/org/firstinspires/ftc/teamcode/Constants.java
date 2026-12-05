@@ -26,6 +26,27 @@ public class Constants {
     // BRAKE = stops hard when the sticks are let go, FLOAT = coasts to a stop.
     public static final DcMotor.ZeroPowerBehavior DRIVE_ZERO_POWER_DEFAULT = DcMotor.ZeroPowerBehavior.BRAKE;
 
+    // ----- Drivetrain encoders (used by Auto) -----
+    // CHECK THESE FOR OUR ROBOT. Defaults assume goBILDA 312 RPM motors (537.7 ticks/rev,
+    // no extra gearing) and goBILDA 104 mm mecanum wheels. The Auto shows the Control Hub's
+    // configured ticks/rev during INIT so you can compare.
+    public static final double DRIVE_TICKS_PER_REV = 537.7;
+    public static final double DRIVE_GEAR_RATIO = 1.0; // > 1 if geared down after the motor
+    public static final double WHEEL_DIAMETER_INCHES = 104.0 / 25.4;
+    public static final double DRIVE_COUNTS_PER_INCH =
+            (DRIVE_TICKS_PER_REV * DRIVE_GEAR_RATIO) / (WHEEL_DIAMETER_INCHES * Math.PI);
+    // Mecanum wheels travel less sideways than forward. Raise this if strafes come up short
+    // (e.g. asked for 24 in, got 20 in -> 24 / 20 = 1.2).
+    public static final double STRAFE_CORRECTION = 1.1;
+
+    // ----- Autonomous park -----
+    // Measure on the field from our starting spot. One field tile is about 23.5 in.
+    public static final double AUTO_FORWARD_INCHES = 24.0;
+    public static final double AUTO_STRAFE_INCHES = 24.0;
+    public static final double AUTO_DRIVE_POWER = 0.35;
+    // Give up on a single move after this long (stalled wheel or unplugged encoder).
+    public static final double AUTO_MOVE_TIMEOUT_SECONDS = 6.0;
+
     // ----- Misc -----
     public static final Size CAMERA_RESOLUTION = new Size(640, 480);
 
