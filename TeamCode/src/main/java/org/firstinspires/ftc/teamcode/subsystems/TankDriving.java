@@ -26,6 +26,9 @@ public class TankDriving {
     private double speedMultiplier = Constants.DRIVE_MULTIPLIER_START;
     private double turnMultiplier = Constants.DRIVE_MULTIPLIER_START;
 
+    // True = wheels BRAKE (stop hard) at zero power, false = wheels FLOAT (coast).
+    private boolean brakeOn;
+
     public TankDriving(Gamepad gamepad, DcMotor[] dcMotors) {
         this.gamepad = gamepad;
         this.Br = dcMotors[0];
@@ -39,6 +42,9 @@ public class TankDriving {
         Bl.setDirection(DcMotorSimple.Direction.FORWARD);
         Fr.setDirection(DcMotorSimple.Direction.REVERSE);
         Br.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        // Start with brake on, so the robot stops when the sticks are let go
+        setBrake(true);
     }
 
     /**
@@ -102,6 +108,26 @@ public class TankDriving {
         if (turnMultiplier < Constants.DRIVE_MULTIPLIER_MIN) {
             turnMultiplier = Constants.DRIVE_MULTIPLIER_MIN;
         }
+    }
+
+    /**
+     * Sets what all four wheels do when their power is 0.
+     *
+     * @param on true = BRAKE (stop hard), false = FLOAT (coast to a stop)
+     */
+    public void setBrake(boolean on) {
+        brakeOn = on;
+        DcMotor.ZeroPowerBehavior behavior =
+                on ? DcMotor.ZeroPowerBehavior.BRAKE : DcMotor.ZeroPowerBehavior.FLOAT;
+
+        Fl.setZeroPowerBehavior(behavior);
+        Bl.setZeroPowerBehavior(behavior);
+        Fr.setZeroPowerBehavior(behavior);
+        Br.setZeroPowerBehavior(behavior);
+    }
+
+    public boolean isBrakeOn() {
+        return brakeOn;
     }
 
     public double getSpeedMultiplier() {
