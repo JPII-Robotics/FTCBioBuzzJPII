@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
-import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.Constants;
 
@@ -24,8 +23,8 @@ public class TankDriving {
     private final DcMotor Fl;
 
     // Scales forward/strafe (speed) and turning. Changed with updateMultipliers.
-    private double speedMultiplier = Constants.DRIVE_MULTIPLIER_MAX;
-    private double turnMultiplier = Constants.DRIVE_MULTIPLIER_MAX;
+    private double speedMultiplier = Constants.DRIVE_MULTIPLIER_START;
+    private double turnMultiplier = Constants.DRIVE_MULTIPLIER_START;
 
     public TankDriving(Gamepad gamepad, DcMotor[] dcMotors) {
         this.gamepad = gamepad;
@@ -71,37 +70,31 @@ public class TankDriving {
      */
     public void updateMultipliers(boolean speedUp, boolean speedDown, boolean turnUp, boolean turnDown) {
         if (speedUp) {
-            updateSpeed(true);
+            speedMultiplier += Constants.DRIVE_MULTIPLIER_STEP;
         }
         if (speedDown) {
-            updateSpeed(false);
+            speedMultiplier -= Constants.DRIVE_MULTIPLIER_STEP;
         }
         if (turnUp) {
-            updateTurn(true);
+            turnMultiplier += Constants.DRIVE_MULTIPLIER_STEP;
         }
         if (turnDown) {
-            updateTurn(false);
+            turnMultiplier -= Constants.DRIVE_MULTIPLIER_STEP;
         }
-    }
 
-    /**
-     * Raises or lowers the drive (forward + strafe) speed by one step.
-     *
-     * @return the new speed multiplier
-     */
-    private double updateSpeed(boolean increase) {
-        speedMultiplier = stepMultiplier(speedMultiplier, increase);
-        return speedMultiplier;
-    }
-
-    /**
-     * Raises or lowers the turning speed by one step.
-     *
-     * @return the new turn multiplier
-     */
-    private double updateTurn(boolean increase) {
-        turnMultiplier = stepMultiplier(turnMultiplier, increase);
-        return turnMultiplier;
+        // Keep both multipliers between MIN and MAX
+        if (speedMultiplier > Constants.DRIVE_MULTIPLIER_MAX) {
+            speedMultiplier = Constants.DRIVE_MULTIPLIER_MAX;
+        }
+        if (speedMultiplier < Constants.DRIVE_MULTIPLIER_MIN) {
+            speedMultiplier = Constants.DRIVE_MULTIPLIER_MIN;
+        }
+        if (turnMultiplier > Constants.DRIVE_MULTIPLIER_MAX) {
+            turnMultiplier = Constants.DRIVE_MULTIPLIER_MAX;
+        }
+        if (turnMultiplier < Constants.DRIVE_MULTIPLIER_MIN) {
+            turnMultiplier = Constants.DRIVE_MULTIPLIER_MIN;
+        }
     }
 
     public double getSpeedMultiplier() {
@@ -110,16 +103,5 @@ public class TankDriving {
 
     public double getTurnMultiplier() {
         return turnMultiplier;
-    }
-
-    /**
-     * Moves a multiplier up or down one step and keeps it between MIN and MAX.
-     * Rounding to 2 decimals stops tiny decimal errors from building up
-     * (0.05 added many times can become 0.9999999 instead of 1.0).
-     */
-    private static double stepMultiplier(double value, boolean increase) {
-        double step = increase ? Constants.DRIVE_MULTIPLIER_STEP : -Constants.DRIVE_MULTIPLIER_STEP;
-        double next = Math.round((value + step) * 100.0) / 100.0;
-        return Range.clip(next, Constants.DRIVE_MULTIPLIER_MIN, Constants.DRIVE_MULTIPLIER_MAX);
     }
 }

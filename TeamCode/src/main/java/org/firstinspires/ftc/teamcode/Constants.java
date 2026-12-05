@@ -18,6 +18,8 @@ public class Constants {
     // Multipliers never go below this, so the robot can always move.
     public static final double DRIVE_MULTIPLIER_MIN = 0.2;
     public static final double DRIVE_MULTIPLIER_MAX = 1.0;
+    // Drive speed and turn speed both start here when TeleOp starts (0.8 = 80%).
+    public static final double DRIVE_MULTIPLIER_START = 0.8;
 
     // ----- Misc -----
     public static final Size CAMERA_RESOLUTION = new Size(640, 480);
