@@ -17,10 +17,10 @@ public class Constants {
     // How much one press of A/B (drive speed) or X/Y (turn speed) changes the multiplier.
     public static final double DRIVE_MULTIPLIER_STEP = 0.05;
     // Multipliers never go below this, so the robot can always move.
-    public static final double DRIVE_MULTIPLIER_MIN = 0.2;
-    public static final double DRIVE_MULTIPLIER_MAX = 1.0;
+    public static final double DRIVE_MULTIPLIER_MIN = 0.20;
+    public static final double DRIVE_MULTIPLIER_MAX = 1.00;
     // Drive speed and turn speed both start here when TeleOp starts (0.8 = 80%).
-    public static final double DRIVE_MULTIPLIER_START = 0.8;
+    public static final double DRIVE_MULTIPLIER_START = 0.80;
 
     // ----- Misc -----
     public static final Size CAMERA_RESOLUTION = new Size(640, 480);
