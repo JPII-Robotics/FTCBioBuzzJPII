@@ -1,10 +1,12 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
+import org.firstinspires.ftc.teamcode.subsystems.AutoDriving;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.TankDriving;
 import org.firstinspires.ftc.teamcode.subsystems.Vision;
@@ -17,7 +19,8 @@ import org.firstinspires.ftc.teamcode.subsystems.Vision;
  */
 public class Robot {
 
-    public final TankDriving tankDriving;
+    public final TankDriving tankDriving; // TeleOp driving (gamepad)
+    public final AutoDriving autoDriving; // Autonomous driving (encoder distances)
     public final Intake intake;
 
     /**
@@ -38,6 +41,14 @@ public class Robot {
         dcMotors[1] = hardwareMap.get(DcMotor.class, Constants.WheelBL);
         dcMotors[2] = hardwareMap.get(DcMotor.class, Constants.WheelFR);
         dcMotors[3] = hardwareMap.get(DcMotor.class, Constants.WheelFL);
+
+        // The right-side motors are mounted mirrored, so they are reversed here, once.
+        // Every wheel can then be given "positive = forward" power, in TeleOp and in Auto.
+        dcMotors[3].setDirection(DcMotorSimple.Direction.FORWARD); // FL
+        dcMotors[1].setDirection(DcMotorSimple.Direction.FORWARD); // BL
+        dcMotors[2].setDirection(DcMotorSimple.Direction.REVERSE); // FR
+        dcMotors[0].setDirection(DcMotorSimple.Direction.REVERSE); // BR
+
         DcMotor intakeMotor = hardwareMap.get(DcMotor.class, Constants.INTAKE_MOTOR);
 
         // tryGet returns null instead of throwing when the webcam isn't in the configuration
@@ -45,6 +56,7 @@ public class Robot {
 
         // ----- Building Subsystems -----
         tankDriving = new TankDriving(gamepad, dcMotors);
+        autoDriving = new AutoDriving(dcMotors);
         intake = new Intake(intakeMotor);
         vision = buildVision(webcamName);
     }

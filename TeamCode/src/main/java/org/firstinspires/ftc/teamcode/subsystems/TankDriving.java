@@ -1,15 +1,13 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Constants;
 
 /**
- * Mecanum drive (the class name is left over from when it drove like a tank).
+ * Mecanum drive for TeleOp (the class name is left over from when it drove like a tank).
+ * Autonomous driving lives in AutoDriving.
  * <p>
  * Controls:
  * - Left stick Y:  forward / backward
@@ -39,13 +37,7 @@ public class TankDriving {
         this.Fr = dcMotors[2];
         this.Fl = dcMotors[3];
 
-        // The right-side motors are mounted mirrored, so they are reversed here, once.
-        // Every wheel can then be given "positive = forward" power.
-        Fl.setDirection(DcMotorSimple.Direction.FORWARD);
-        Bl.setDirection(DcMotorSimple.Direction.FORWARD);
-        Fr.setDirection(DcMotorSimple.Direction.REVERSE);
-        Br.setDirection(DcMotorSimple.Direction.REVERSE);
-
+        // Motor directions are set once in Robot (shared with AutoDriving).
         setZeroPowerBehavior(Constants.DRIVE_ZERO_POWER_DEFAULT);
     }
 
@@ -134,94 +126,5 @@ public class TankDriving {
     /** Preset number for telemetry, starting at 1 (e.g. 2 means "mode 2 of 3"). */
     public int getTurnPresetNumber() {
         return turnPresetIndex + 1;
-    }
-
-    /**
-     * Autonomous only. Drives straight forward or backward using the wheel encoders.
-     * Speeds up and slows down smoothly (see the AUTO_RAMP constants) so the wheels don't slip.
-     *
-     * @param inches positive = forward, negative = backward
-     * @param opMode the running OpMode, so we can check opModeIsActive()
-     */
-    public void driveInches(double inches, LinearOpMode opMode) {
-        int ticks = (int) Math.round(inches * Constants.DRIVE_COUNTS_PER_INCH);
-        // All four wheels turn the same way.
-        moveWheels(ticks, ticks, ticks, ticks, opMode);
-    }
-
-    /**
-     * Autonomous only. Strafes sideways using the wheel encoders.
-     * Speeds up and slows down smoothly (see the AUTO_RAMP constants) so the wheels don't slip.
-     *
-     * @param inches positive = right, negative = left
-     * @param opMode the running OpMode, so we can check opModeIsActive()
-     */
-    public void strafeInches(double inches, LinearOpMode opMode) {
-        int ticks = (int) Math.round(inches * Constants.DRIVE_COUNTS_PER_INCH * Constants.STRAFE_CORRECTION);
-        // Strafe right: Fl and Br forward, Fr and Bl backward (same as updateLoop()).
-        moveWheels(ticks, -ticks, -ticks, ticks, opMode);
-    }
-
-    /**
-     * Shared by driveInches and strafeInches. Sends each wheel to its target (in encoder ticks)
-     * and waits until it gets there, the timeout passes, or the OpMode is stopped.
-     * <p>
-     * Power ramps from AUTO_MIN_POWER up to AUTO_MAX_POWER over the first AUTO_RAMP_UP_INCHES,
-     * then back down to AUTO_MIN_POWER over the last AUTO_RAMP_DOWN_INCHES.
-     */
-    private void moveWheels(int flTarget, int frTarget, int blTarget, int brTarget, LinearOpMode opMode) {
-        DcMotor[] motors = {Fl, Fr, Bl, Br};
-        int[] targets = {flTarget, frTarget, blTarget, brTarget};
-
-        for (int i = 0; i < motors.length; i++) {
-            motors[i].setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-            // Target must be set before switching to RUN_TO_POSITION or the SDK throws.
-            motors[i].setTargetPosition(targets[i]);
-            motors[i].setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        }
-
-        double minPower = Constants.AUTO_MIN_POWER;
-        double maxPower = Constants.AUTO_MAX_POWER;
-        double totalTicks = Math.abs(flTarget); // every wheel moves the same distance
-        double rampUpTicks = Constants.AUTO_RAMP_UP_INCHES * Constants.DRIVE_COUNTS_PER_INCH;
-        double rampDownTicks = Constants.AUTO_RAMP_DOWN_INCHES * Constants.DRIVE_COUNTS_PER_INCH;
-
-        ElapsedTime moveTimer = new ElapsedTime();
-
-        // Stop as soon as any wheel arrives (same as the SDK encoder sample), or on timeout.
-        do {
-            // How far the wheels have gone so far (average of all four) and how far is left.
-            double traveled = (Math.abs(Fl.getCurrentPosition()) + Math.abs(Fr.getCurrentPosition())
-                    + Math.abs(Bl.getCurrentPosition()) + Math.abs(Br.getCurrentPosition())) / 4.0;
-            double remaining = Math.max(totalTicks - traveled, 0);
-
-            // Speeding up: power grows the farther we have gone from the start.
-            double upPower = rampUpTicks > 0
-                    ? minPower + (maxPower - minPower) * (traveled / rampUpTicks)
-                    : maxPower;
-            // Slowing down: power shrinks the closer we get to the target.
-            double downPower = rampDownTicks > 0
-                    ? minPower + (maxPower - minPower) * (remaining / rampDownTicks)
-                    : maxPower;
-            // Use whichever is slower, and never go above the max.
-            double power = Math.min(maxPower, Math.min(upPower, downPower));
-
-            for (DcMotor motor : motors) {
-                motor.setPower(power);
-            }
-
-            opMode.telemetry.addData("Power", "%.2f", power);
-            opMode.telemetry.addData("Distance", "%.1f / %.1f in",
-                    traveled / Constants.DRIVE_COUNTS_PER_INCH, totalTicks / Constants.DRIVE_COUNTS_PER_INCH);
-            opMode.telemetry.addData("Time", "%.1f s", moveTimer.seconds());
-            opMode.telemetry.update();
-        } while (opMode.opModeIsActive()
-                && moveTimer.seconds() < Constants.AUTO_MOVE_TIMEOUT_SECONDS
-                && Fl.isBusy() && Fr.isBusy() && Bl.isBusy() && Br.isBusy());
-
-        for (DcMotor motor : motors) {
-            motor.setPower(0);
-            motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        }
     }
 }

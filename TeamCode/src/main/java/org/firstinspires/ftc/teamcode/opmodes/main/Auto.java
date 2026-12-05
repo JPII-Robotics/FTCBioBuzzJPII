@@ -2,11 +2,10 @@ package org.firstinspires.ftc.teamcode.opmodes.main;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.Constants;
 import org.firstinspires.ftc.teamcode.Robot;
-import org.firstinspires.ftc.teamcode.subsystems.TankDriving;
+import org.firstinspires.ftc.teamcode.subsystems.AutoDriving;
 
 /**
  * Simple park: drive forward off the wall (LEAVE), then strafe sideways.
@@ -24,10 +23,8 @@ public class Auto extends LinearOpMode {
     @Override
     public void runOpMode() {
         Robot robot = new Robot(hardwareMap, gamepad1);
-        TankDriving drive = robot.tankDriving;
-
-        // Always BRAKE in Auto so the robot stops hard at the end of each move instead of coasting.
-        drive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        // AutoDriving sets the wheels to BRAKE for every move, so the robot stops hard.
+        AutoDriving drive = robot.autoDriving;
 
         boolean strafeRight = true;
 
