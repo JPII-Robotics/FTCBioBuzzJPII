@@ -5,6 +5,7 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.Constants;
 
 /**
  * Tracks where the robot is on the field using two dead wheels and the
@@ -23,9 +24,15 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
  * </ul>
  * Units: x and y are in inches, heading is in degrees.
  * <p>
- * NOT FINISHED. configure() still needs our pod offsets, encoder resolution and encoder
- * directions. Until it is filled in, the Pinpoint uses whatever settings it already has,
- * so distances and turning will not be accurate.
+ * The numbers that describe our pods (ticks per mm, pod offsets, encoder directions)
+ * live in Constants. Setup order:
+ * <ol>
+ *     <li>TestOdometry: check that X goes up when pushed forward and Y goes up when pushed
+ *         left. Flip X_POD_DIRECTION / Y_POD_DIRECTION in Constants if not.</li>
+ *     <li>TuneOdometry: the robot spins in place and measures the pod offsets.
+ *         Copy them into X_POD_OFFSET_MM / Y_POD_OFFSET_MM in Constants.</li>
+ *     <li>TestOdometry again: turning in place should barely change X and Y.</li>
+ * </ol>
  */
 public class Odometry {
     private final GoBildaPinpointDriver pinpoint;
@@ -42,18 +49,23 @@ public class Odometry {
 
     /**
      * Tells the Pinpoint about our dead wheels. Runs once, from the constructor.
+     * They are sent every time the robot starts, so the Pinpoint always matches Constants.
      */
     private void configure() {
-        // TODO 1. Pod offsets: where the dead wheels are relative to the center of the robot.
-        //         pinpoint.setOffsets(xOffset, yOffset, DistanceUnit.MM);
-        //         xOffset = how far LEFT of center the X (forward) pod is. Right of center is negative.
-        //         yOffset = how far FORWARD of center the Y (strafe) pod is. Behind center is negative.
-        // TODO 2. Encoder resolution (ticks per mm of the dead wheel).
-        //         goBILDA pods have presets: pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        //         Other pods: pinpoint.setEncoderResolution(ticksPerMm, DistanceUnit.MM);
-        // TODO 3. Encoder directions: X must count up when pushed forward, Y must count up when pushed left.
-        //         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD,
-        //                                       GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        pinpoint.setEncoderResolution(Constants.ODOMETRY_TICKS_PER_MM, DistanceUnit.MM);
+        pinpoint.setEncoderDirections(Constants.X_POD_DIRECTION, Constants.Y_POD_DIRECTION);
+        setPodOffsets(Constants.X_POD_OFFSET_MM, Constants.Y_POD_OFFSET_MM);
+    }
+
+    /**
+     * Tells the Pinpoint where the dead wheels are. Normally only configure() calls this
+     * with the numbers from Constants; TuneOdometry sets them to 0 while it measures.
+     *
+     * @param xOffsetMm How far LEFT of center the X (forward) pod is. Right of center is negative.
+     * @param yOffsetMm How far FORWARD of center the Y (strafe) pod is. Behind center is negative.
+     */
+    public void setPodOffsets(double xOffsetMm, double yOffsetMm) {
+        pinpoint.setOffsets(xOffsetMm, yOffsetMm, DistanceUnit.MM);
     }
 
     /**

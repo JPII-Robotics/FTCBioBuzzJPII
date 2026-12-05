@@ -14,10 +14,14 @@ import org.firstinspires.ftc.teamcode.subsystems.TankDriving;
  * Checklist (push the robot by hand or drive it):
  * <ol>
  *     <li>Status says READY before pressing START. FAULT_X/Y_POD_NOT_DETECTED means a pod is unplugged.</li>
- *     <li>Push forward 24 in: Raw X goes up, X reads about +24, Y stays near 0.</li>
- *     <li>Push sideways to the left 24 in: Raw Y goes up, Y reads about +24, X stays near 0.</li>
+ *     <li>Push forward 24 in: Raw X goes up, X reads about +24, Y stays near 0.
+ *         If X goes down, set X_POD_DIRECTION to REVERSED in Constants.</li>
+ *     <li>Push sideways to the left 24 in: Raw Y goes up, Y reads about +24, X stays near 0.
+ *         If Y goes down, set Y_POD_DIRECTION to REVERSED in Constants.
+ *         If X/Y are the right sign but the wrong size, ODOMETRY_TICKS_PER_MM is the wrong pod type.</li>
  *     <li>Turn left 90 degrees in place: Heading reads about +90, X and Y barely change.
- *         If X/Y drift a lot while turning in place, the pod offsets are wrong.</li>
+ *         If heading goes negative, the Pinpoint is probably mounted upside down; mount it label side up.
+ *         If X/Y drift a lot while turning in place, run TuneOdometry to fix the pod offsets.</li>
  *     <li>Drive around and come back to the start: X, Y, heading should all be close to 0.</li>
  * </ol>
  * Press A to set the position back to (0, 0, 0) at any time.
