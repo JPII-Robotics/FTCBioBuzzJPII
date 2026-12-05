@@ -1,10 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes.main;
 
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
-import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.subsystems.TankDriving;
@@ -72,10 +69,18 @@ public class TeleOp extends OpMode {
 
         // Button guide for the driver, shown on the Driver Station
         telemetry.addLine("--- Controls ---");
-        telemetry.addData("A", "Increase drive speed");
-        telemetry.addData("B", "Decrease drive speed");
-        telemetry.addData("X", "Increase turn speed");
-        telemetry.addData("Y", "Decrease turn speed");
+        telemetry.addData("Left stick", "Drive forward / back");
+        telemetry.addData("Right stick", "Turn");
+        telemetry.addData("RT / LT", "Strafe right / left");
+        telemetry.addData("A / B", "Drive speed up / down");
+        telemetry.addData("X / Y", "Turn speed up / down");
+
+        if (tankDriving != null) {
+            telemetry.addLine("--- Drive ---");
+            telemetry.addData("Drive speed", "%.0f%%", tankDriving.getSpeedMultiplier() * 100);
+            telemetry.addData("Turn speed", "%.0f%%", tankDriving.getTurnMultiplier() * 100);
+        }
+        telemetry.addData("Run time", "%.1f s", runtime.seconds());
     }
 
     /*
