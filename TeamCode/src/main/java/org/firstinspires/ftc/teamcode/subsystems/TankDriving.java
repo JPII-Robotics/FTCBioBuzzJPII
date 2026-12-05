@@ -45,8 +45,15 @@ public class TankDriving {
      * Reads the gamepad and sets all four wheel powers. Call once per loop.
      */
     public void updateLoop() {
-        double forward = -gamepad.left_stick_y * speedMultiplier; // stick Y is negative when pushed up
-        double strafe = (gamepad.right_trigger - gamepad.left_trigger) * speedMultiplier;
+        double forward = -gamepad.left_stick_y; // stick Y is negative when pushed up
+        double strafe = gamepad.right_trigger - gamepad.left_trigger;
+
+        // Scale forward + strafe together first, so moving diagonally is never
+        // faster than the drive speed limit (just like straight or sideways).
+        double moveDenominator = Math.max(Math.abs(forward) + Math.abs(strafe), 1.0);
+        forward = forward / moveDenominator * speedMultiplier;
+        strafe = strafe / moveDenominator * speedMultiplier;
+
         double turn = gamepad.right_stick_x * turnMultiplier;
 
         // If the sum is over 1, scale every wheel down by the same amount so
