@@ -9,7 +9,7 @@ import org.firstinspires.ftc.teamcode.subsystems.AutoDriving;
 
 /**
  * Simple park: drive forward off the wall (LEAVE), then strafe sideways.
- * No odometry: distances come from the wheel encoders and assume the wheels don't slip.
+ * No odometry or encoders: AutoDriving drives by time (calibrate it with TuneAutoDriving).
  * <p>
  * During INIT, press X on gamepad 1 to strafe LEFT or B to strafe RIGHT (default right),
  * so the same OpMode works from the mirrored starting spot on the other alliance.
@@ -39,7 +39,7 @@ public class Auto extends LinearOpMode {
             telemetry.addData("Change it", "X = left, B = right");
             telemetry.addData("Path", "forward %.1f in, then strafe %.1f in",
                     Constants.AUTO_FORWARD_INCHES, Constants.AUTO_STRAFE_INCHES);
-            telemetry.addData("Encoder ticks per inch", "%.1f", Constants.DRIVE_COUNTS_PER_INCH);
+            telemetry.addData("Speed setting", "%.1f in/s", Constants.AUTO_INCHES_PER_SECOND);
             telemetry.update();
         }
 
@@ -54,8 +54,7 @@ public class Auto extends LinearOpMode {
         double strafe = strafeRight ? Constants.AUTO_STRAFE_INCHES : -Constants.AUTO_STRAFE_INCHES;
         drive.strafeInches(strafe);
 
-        telemetry.addData("Status", drive.hasEncoderProblem()
-                ? "STOPPED EARLY: drive encoders not counting" : "Parked");
+        telemetry.addData("Status", "Parked");
         telemetry.update();
 
         if (robot.hasVision()) {

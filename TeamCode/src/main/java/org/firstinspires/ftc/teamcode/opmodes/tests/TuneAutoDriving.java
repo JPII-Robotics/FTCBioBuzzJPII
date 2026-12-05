@@ -12,8 +12,9 @@ import org.firstinspires.ftc.teamcode.subsystems.AutoDriving;
  * it really went with a tape measure, enter that with the D-pad, and copy the number it shows
  * into Constants.
  * <p>
- * Order: calibrate forward first (DRIVE_DISTANCE_CORRECTION), redeploy, then strafe
+ * Order: calibrate forward first (AUTO_INCHES_PER_SECOND), redeploy, then strafe
  * (STRAFE_CORRECTION). The strafe number depends on the forward one.
+ * Run each test 2-3 times and use a typical result: timed driving varies a little.
  * <p>
  * Controls (gamepad 1, after START):
  * - A: drive forward TUNE_TEST_INCHES     Y: drive back TUNE_TEST_INCHES
@@ -85,19 +86,19 @@ public class TuneAutoDriving extends LinearOpMode {
             telemetry.addData("Measured", "%.2f in", measuredInches);
 
             if (hasRun) {
-                // Went too far -> correction gets smaller. Came up short -> bigger.
-                double scale = testInches / measuredInches;
                 if (lastWasStrafe) {
+                    // Strafe went too far -> run strafes shorter -> smaller correction.
                     telemetry.addData("Last test", "STRAFE");
                     telemetry.addData("Now", "STRAFE_CORRECTION = %.3f", Constants.STRAFE_CORRECTION);
                     telemetry.addData("Set to", "STRAFE_CORRECTION = %.3f",
-                            Constants.STRAFE_CORRECTION * scale);
+                            Constants.STRAFE_CORRECTION * testInches / measuredInches);
                 } else {
+                    // Went too far -> the robot is faster than we thought -> bigger speed.
                     telemetry.addData("Last test", "FORWARD / BACK");
-                    telemetry.addData("Now", "DRIVE_DISTANCE_CORRECTION = %.3f",
-                            Constants.DRIVE_DISTANCE_CORRECTION);
-                    telemetry.addData("Set to", "DRIVE_DISTANCE_CORRECTION = %.3f",
-                            Constants.DRIVE_DISTANCE_CORRECTION * scale);
+                    telemetry.addData("Now", "AUTO_INCHES_PER_SECOND = %.2f",
+                            Constants.AUTO_INCHES_PER_SECOND);
+                    telemetry.addData("Set to", "AUTO_INCHES_PER_SECOND = %.2f",
+                            Constants.AUTO_INCHES_PER_SECOND * measuredInches / testInches);
                 }
             } else {
                 telemetry.addLine("Press A to drive the first test.");

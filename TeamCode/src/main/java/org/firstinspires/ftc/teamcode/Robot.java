@@ -22,7 +22,7 @@ public class Robot {
 
     public final TankDriving tankDriving; // TeleOp driving (gamepad)
     /**
-     * Autonomous driving (encoder distances). Only built by {@link #Robot(LinearOpMode)};
+     * Autonomous driving (timed distances). Only built by {@link #Robot(LinearOpMode)};
      * null in TeleOp, which uses tankDriving instead.
      */
     public final AutoDriving autoDriving;
@@ -72,7 +72,9 @@ public class Robot {
 
         // ----- Building Subsystems -----
         tankDriving = new TankDriving(gamepad, dcMotors);
-        autoDriving = opMode != null ? new AutoDriving(dcMotors, opMode) : null;
+        autoDriving = opMode != null
+                ? new AutoDriving(dcMotors, hardwareMap.voltageSensor.iterator().next(), opMode)
+                : null;
         intake = new Intake(intakeMotor);
         vision = buildVision(webcamName);
     }
