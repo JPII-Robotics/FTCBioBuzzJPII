@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import android.util.Size;
 
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 public class Constants {
@@ -14,6 +15,11 @@ public class Constants {
 
     // Optional: if no webcam with this name is configured/plugged in, Vision is skipped.
     public static final String WEBCAM_NAME = "Webcam 1";
+
+    // Optional: if no Pinpoint with this name is configured, Odometry is skipped.
+    // Device type "goBILDA Pinpoint Odometry Computer", planned for
+    // Control Hub I2C port 1. PLACEHOLDER: must match the name in the robot configuration.
+    public static final String PINPOINT = "pinpoint";
 
     // ----- Driving -----
     // Speed presets. X cycles drive speed, A cycles turn speed: 100% -> 20% -> 50% -> 100% ...
@@ -52,6 +58,29 @@ public class Constants {
     // Measure on the field from our starting spot. One field tile is about 23.5 in.
     public static final double AUTO_FORWARD_INCHES = 24.0;
     public static final double AUTO_STRAFE_INCHES = 24.0;
+
+    // ----- Odometry ----- (NOTHING HERE IS MEASURED YET: the parts are not on the robot)
+    // Calibrate in this order: directions, ticks per mm, offsets. See Odometry.java.
+
+    // X must count up when the robot moves forward, Y must count up when the robot moves left.
+    // PLACEHOLDERS. If one counts the wrong way in TestOdometry, change that one to REVERSED.
+    public static final GoBildaPinpointDriver.EncoderDirection X_POD_DIRECTION =
+            GoBildaPinpointDriver.EncoderDirection.FORWARD;
+    public static final GoBildaPinpointDriver.EncoderDirection Y_POD_DIRECTION =
+            GoBildaPinpointDriver.EncoderDirection.FORWARD;
+
+    // Encoder ticks per millimeter of dead wheel travel. ESTIMATE from SWYFT's product page:
+    // 4096 ticks per turn of a 38 mm wheel = 34.3. If the 4096 is counted before quadrature the
+    // real number is 4 times bigger, 137.2. Measure it with TestOdometry and put the result here.
+    // (At 137.2 the Pinpoint's 256,000 ticks/s limit is about 1.9 m/s, so test at full speed.)
+    public static final double ODOMETRY_TICKS_PER_MM = 4096 / (Math.PI * 38.0);
+
+    // Where the dead wheels are, in millimeters, measured from the robot's center of rotation.
+    // PLACEHOLDERS. Run TuneOdometry to measure these, then copy its numbers here.
+    // X_POD_OFFSET_MM: how far LEFT of center the X (forward) pod is. Right of center is negative.
+    // Y_POD_OFFSET_MM: how far FORWARD of center the Y (strafe) pod is. Behind center is negative.
+    public static final double X_POD_OFFSET_MM = 0.0;
+    public static final double Y_POD_OFFSET_MM = 0.0;
 
     // ----- Misc -----
     public static final Size CAMERA_RESOLUTION = new Size(640, 480);

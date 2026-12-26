@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -9,6 +10,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.teamcode.subsystems.AutoDriving;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.subsystems.Odometry;
 import org.firstinspires.ftc.teamcode.subsystems.TankDriving;
 import org.firstinspires.ftc.teamcode.subsystems.Vision;
 
@@ -33,6 +35,12 @@ public class Robot {
      * so the robot can still run without a camera. Check {@link #hasVision()} first.
      */
     public final Vision vision;
+
+    /**
+     * Optional subsystem. Null when no Pinpoint is configured, so the robot can still
+     * run without odometry. Check {@link #hasOdometry()} first.
+     */
+    public final Odometry odometry;
 
     /**
      * For TeleOp and tests. Finds the hardware and gives specific hardware to subsystems.
@@ -70,6 +78,10 @@ public class Robot {
         // tryGet returns null instead of throwing when the webcam isn't in the configuration
         WebcamName webcamName = hardwareMap.tryGet(WebcamName.class, Constants.WEBCAM_NAME);
 
+        // The two dead wheels plug into the Pinpoint, not the Control Hub. Null if not configured.
+        GoBildaPinpointDriver pinpoint =
+                hardwareMap.tryGet(GoBildaPinpointDriver.class, Constants.PINPOINT);
+
         // ----- Building Subsystems -----
         tankDriving = new TankDriving(gamepad, dcMotors);
         autoDriving = opMode != null
@@ -77,6 +89,7 @@ public class Robot {
                 : null;
         intake = new Intake(intakeMotor);
         vision = buildVision(webcamName);
+        odometry = pinpoint != null ? new Odometry(pinpoint) : null;
     }
 
     /**
@@ -84,6 +97,13 @@ public class Robot {
      */
     public boolean hasVision() {
         return vision != null;
+    }
+
+    /**
+     * @return True if a Pinpoint is configured and the Odometry subsystem is available.
+     */
+    public boolean hasOdometry() {
+        return odometry != null;
     }
 
     /**

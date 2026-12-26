@@ -47,7 +47,7 @@ These rules are for Claude Code and replace the older mentorship policy.
   - `Robot.java` - looks up hardware from the `HardwareMap` and builds the subsystems. Every
     OpMode constructs one.
   - `subsystems/` - one class per mechanism (`TankDriving`, `AutoDriving`,
-    `Intake`, `Vision`).
+    `Intake`, `Odometry`, `Vision`).
   - `opmodes/main/` - competition OpModes (`TeleOp`, `Auto`).
   - `opmodes/tests/` - test and tuning OpModes (`Test*`, `Tune*`), group `"Tests"`.
   - `Todo.md` - the team's running task list.
@@ -77,11 +77,16 @@ These rules are for Claude Code and replace the older mentorship policy.
 - `TeleOp` uses gamepad 1 only. X = drive speed preset, A = turn speed preset, hold Y / B = intake
   in / out, D-pad up = BRAKE/FLOAT. The Driver Station button guide is in `addControlsTelemetry()`;
   update it with any button change.
-- `AutoDriving` moves by **time**, scaled for battery voltage. The code uses no encoders, IMU, or
+- `AutoDriving` moves by **time**, scaled for battery voltage. It uses no encoders, IMU, or
   odometry, so distances are only as good as `AUTO_INCHES_PER_SECOND` and `STRAFE_CORRECTION`.
   Calibrate them with the `TuneAutoDriving` OpMode, forward first.
 - `Auto` drives forward, then strafes (`AUTO_FORWARD_INCHES`, `AUTO_STRAFE_INCHES`). During INIT,
   X picks left and B picks right (default right).
+- `Odometry` reads x, y (inches) and heading (degrees) from the Pinpoint: +X forward, +Y left,
+  counter-clockwise positive. It is optional and `null` when no Pinpoint is configured - check
+  `robot.hasOdometry()`, and `isReady()` before trusting the position. The parts are not on the
+  robot yet, so its values in `Constants` are placeholders. Calibrate with `TestOdometry`
+  (directions, then ticks per mm), then `TuneOdometry` (offsets). Nothing drives with it yet.
 - `Vision` wraps a `VisionPortal` + `AprilTagProcessor`; it is optional and `null` when no webcam
   is attached - check `robot.hasVision()`. Nothing uses it for driving or aiming yet.
 
