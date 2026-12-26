@@ -1,77 +1,64 @@
 package org.firstinspires.ftc.teamcode.opmodes.main;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.util.ElapsedTime;
-import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.teamcode.Constants;
+import org.firstinspires.ftc.teamcode.Robot;
+import org.firstinspires.ftc.teamcode.subsystems.AutoDriving;
 
-/*
- * This is a linear Op Mode
+/**
+ * Simple park: drive forward off the wall (LEAVE), then strafe sideways.
+ * No odometry or encoders: AutoDriving drives by time (calibrate it with TuneAutoDriving).
+ * <p>
+ * During INIT, press X on gamepad 1 to strafe LEFT or B to strafe RIGHT (default right),
+ * so the same OpMode works from the mirrored starting spot on the other alliance.
+ * <p>
+ * preselectTeleOp: when this OpMode ends, the Driver Station automatically
+ * queues up "TeleOp" so the drive team doesn't have to pick it from the list.
  */
-
-@Autonomous(name = "Auto", group = "Main")
+@Autonomous(name = "Auto", group = "Main", preselectTeleOp = "TeleOp")
 public class Auto extends LinearOpMode {
-
-    // Declare OpMode members.
-    private ElapsedTime runtime = new ElapsedTime();
-    private DcMotor leftDrive = null;
-    private DcMotor rightDrive = null;
 
     @Override
     public void runOpMode() {
-        telemetry.addData("Status", "Initialized");
+        Robot robot = new Robot(this);
+        AutoDriving drive = robot.autoDriving;
+
+        boolean strafeRight = true;
+
+        // Like waitForStart(), but lets us pick the strafe direction while waiting.
+        while (opModeInInit()) {
+            if (gamepad1.x) {
+                strafeRight = false;
+            } else if (gamepad1.b) {
+                strafeRight = true;
+            }
+
+            telemetry.addData("Strafe direction", strafeRight ? "RIGHT" : "LEFT");
+            telemetry.addData("Change it", "X = left, B = right");
+            telemetry.addData("Path", "forward %.1f in, then strafe %.1f in",
+                    Constants.AUTO_FORWARD_INCHES, Constants.AUTO_STRAFE_INCHES);
+            telemetry.addData("Speed setting", "%.1f in/s", Constants.AUTO_INCHES_PER_SECOND);
+            telemetry.update();
+        }
+
+        if (!opModeIsActive()) {
+            return; // STOP was pressed during INIT
+        }
+
+        // 1) Forward off the wall.
+        drive.driveInches(Constants.AUTO_FORWARD_INCHES);
+
+        // 2) Strafe to the park spot.
+        double strafe = strafeRight ? Constants.AUTO_STRAFE_INCHES : -Constants.AUTO_STRAFE_INCHES;
+        drive.strafeInches(strafe);
+
+        telemetry.addData("Status", "Parked");
         telemetry.update();
 
-        // Initialize the hardware variables. Note that the strings used here as parameters
-        // to 'get' must correspond to the names assigned during the robot configuration
-        // step (using the FTC Robot Controller app on the phone).
-        leftDrive = hardwareMap.get(DcMotor.class, "left_drive");
-        rightDrive = hardwareMap.get(DcMotor.class, "right_drive");
-
-        // To drive forward, most robots need the motor on one side to be reversed, because the axles point in opposite directions.
-        // Pushing the left stick forward MUST make robot go forward. So adjust these two lines based on your first test drive.
-        // Note: The settings here assume direct drive on left and right wheels.  Gear Reduction or 90 Deg drives may require direction flips
-        leftDrive.setDirection(DcMotor.Direction.REVERSE);
-        rightDrive.setDirection(DcMotor.Direction.FORWARD);
-
-        // Wait for the game to start (driver presses START)
-        waitForStart();
-        runtime.reset();
-
-        // run until the end of the match (driver presses STOP)
-        while (opModeIsActive()) {
-
-            // Setup a variable for each drive wheel to save power level for telemetry
-            double leftPower;
-            double rightPower;
-
-            // Choose to drive using either Tank Mode, or POV Mode
-            // Comment out the method that's not used.  The default below is POV.
-
-            // POV Mode uses left stick to go forward, and right stick to turn.
-            // - This uses basic math to combine motions and is easier to drive straight.
-            double drive = -gamepad1.left_stick_y;
-            double turn = gamepad1.right_stick_x;
-            leftPower = Range.clip(drive + turn, -1.0, 1.0);
-            rightPower = Range.clip(drive - turn, -1.0, 1.0);
-
-            // Tank Mode uses one stick to control each wheel.
-            // - This requires no math, but it is hard to drive forward slowly and keep straight.
-            // leftPower  = -gamepad1.left_stick_y ;
-            // rightPower = -gamepad1.right_stick_y ;
-
-            // Send calculated power to wheels
-            leftDrive.setPower(leftPower);
-            rightDrive.setPower(rightPower);
-
-            // Show the elapsed game time and wheel power.
-            telemetry.addData("Status", "Run Time: " + runtime.toString());
-            telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftPower, rightPower);
-            telemetry.update();
+        if (robot.hasVision()) {
+            robot.vision.close();
         }
     }
 }
