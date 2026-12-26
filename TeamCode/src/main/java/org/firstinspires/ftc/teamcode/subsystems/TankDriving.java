@@ -56,6 +56,18 @@ public class TankDriving {
 
         double turn = gamepad.right_stick_x * getTurnMultiplier();
 
+        drive(forward, strafe, turn);
+    }
+
+    /**
+     * Sets all four wheel powers from plain numbers, ignoring the speed presets.
+     * Used by updateLoop() and by tests that drive the robot themselves.
+     *
+     * @param forward -1 to 1, positive = forward
+     * @param strafe  -1 to 1, positive = right
+     * @param turn    -1 to 1, positive = right (clockwise)
+     */
+    public void drive(double forward, double strafe, double turn) {
         // If the sum is over 1, scale every wheel down by the same amount so
         // no power goes past 1.0 and the direction of travel stays the same.
         double denominator = Math.max(Math.abs(forward) + Math.abs(strafe) + Math.abs(turn), 1.0);
@@ -64,6 +76,11 @@ public class TankDriving {
         Bl.setPower((forward - strafe + turn) / denominator);
         Fr.setPower((forward - strafe - turn) / denominator);
         Br.setPower((forward + strafe - turn) / denominator);
+    }
+
+    /** Sets all four wheel powers to 0. */
+    public void stop() {
+        drive(0, 0, 0);
     }
 
     /**
