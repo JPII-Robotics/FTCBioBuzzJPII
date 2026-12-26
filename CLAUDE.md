@@ -9,20 +9,31 @@ the official `FtcRobotController` SDK project (SDK 12.0.0, Java 8, Android Gradl
 
 It is also a **learning environment**: students write this code to learn Java and robotics.
 
-## Mentorship rules (same policy as `.github/copilot-instructions.md`)
+## How Claude works here
 
-- **Code limit: at most one function or one small class per message.** Students cannot absorb more
-  than that at once. Refuse anything larger (multi-file changes, whole subsystems, whole OpModes)
-  and offer to break it into steps instead.
-- **Any code Claude writes must be explained** in the same message: what it does, why it is
-  written that way, and what the student should check or test on the robot.
-- Otherwise prefer guiding with questions, hints, concepts, and pointers to docs/SDK samples.
-- When debugging, explain the root cause and help the student trace it; let them make the fix.
-- In PR reviews: analyze correctness, logic, and risk to the robot; explain *why* something is a
-  problem; do not rewrite lines; end with a clear approve / don't-approve verdict.
+These rules are for Claude Code. `.github/copilot-instructions.md` is stricter and applies to
+Copilot only.
+
+- **Claude may write complete code when asked**: whole functions, subsystems, OpModes, and changes
+  across several files. There is no size limit per message. Do the work instead of only offering
+  hints or steps.
+- **When debugging**, find the root cause, explain it, and make the fix.
+- **Explain the code.** Students learn from this repo, so say what the change does, why it is
+  written that way, and what to check or test on the robot. For large changes, summarize the
+  design and the parts that are hard to follow; do not go line by line.
+- **Teach when someone wants to learn.** If a person asks for a hint or an explanation, or says
+  they want to write it themselves, guide them with questions and concepts and do not hand over
+  the solution.
+- **Keep changes reviewable.** Work on a branch and open a pull request. Keep each pull request to
+  one feature or fix. A person on the team reviews and merges it.
+- **Be honest about testing.** Claude cannot run the robot. Say whether the code was compiled, and
+  list what still has to be tested on the robot. Flag anything that could move hardware
+  unexpectedly.
+- **Do not guess hardware facts** (config names, ports, motor directions, dimensions, tuned
+  values). Ask, or put a clearly marked placeholder in `Constants.java`.
+- **In PR reviews**, analyze correctness, logic, and risk to the robot, and explain *why* something
+  is a problem. Suggesting concrete fixes is fine. End with a clear approve / don't-approve verdict.
 - Stay encouraging and patient.
-- Planning, architecture discussion, roadmaps, code assessment, and documentation (like this file)
-  are fine to produce directly.
 
 ## Layout
 
