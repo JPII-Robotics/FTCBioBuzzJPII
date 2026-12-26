@@ -46,9 +46,10 @@ These rules are for Claude Code and replace the older mentorship policy.
     configuration on the Control Hub exactly.
   - `Robot.java` - looks up hardware from the `HardwareMap` and builds the subsystems. Every
     OpMode constructs one.
-  - `subsystems/` - one class per mechanism (`TankDriving`, `Vision`).
+  - `subsystems/` - one class per mechanism (`TankDriving`, `AutoDriving`,
+    `Intake`, `Vision`).
   - `opmodes/main/` - competition OpModes (`TeleOp`, `Auto`).
-  - `opmodes/tests/` - single-purpose test OpModes (`Test*`), group `"Tests"`.
+  - `opmodes/tests/` - test and tuning OpModes (`Test*`, `Tune*`), group `"Tests"`.
   - `Todo.md` - the team's running task list.
 - `GAME.md` - summary of this season's game and the team's strategy (strategy section is filled
   in by the team). Check the official Competition Manual for exact rules and point values.
@@ -59,20 +60,30 @@ These rules are for Claude Code and replace the older mentorship policy.
 ## Current robot state
 
 - Hardware: 4 drive motors with mecanum wheels on a REV Control Hub (`WheelBR` port 0, `WheelBL` 1,
-  `WheelFR` 2, `WheelFL` 3) and an optional webcam (`Webcam 1`). No other mechanisms yet.
-- Planned: goBILDA Pinpoint odometry computer with 2 dead-wheel pods, a REV Servo Hub, an intake,
-  and a launcher on a turret that turns independently of the drivetrain. Aiming is planned from
-  odometry, not the camera. Mechanism designs are not settled; keep suggestions high level.
+  `WheelFR` 2, `WheelFL` 3), an intake motor (`Intake Motor`; port not recorded in the code), and an
+  optional webcam (`Webcam 1`). Every OpMode that builds `Robot` fails at INIT if a drive motor or
+  the intake motor is missing from the configuration.
+- Planned: goBILDA Pinpoint odometry computer with 2 dead-wheel pods, a REV Servo Hub, and a
+  launcher on a turret that turns independently of the drivetrain. Aiming is planned from odometry,
+  not the camera. Mechanism designs are not settled; keep suggestions high level.
 - Do **not** add third-party libraries (no Road Runner / Pedro Pathing) unless the team decides to.
   That choice is open again: when autonomous driving comes up, recommend whether to use one. The
   SDK's built-in drivers and samples are fine.
-- `TankDriving` is actually arcade-style (left stick Y = forward, right stick X = turn), driven as
-  left/right sides. No encoders, IMU, or odometry in use.
+- `Robot` has two constructors: `new Robot(hardwareMap, gamepad1)` for TeleOp and tests, and
+  `new Robot(this)` for a `LinearOpMode` that uses `robot.autoDriving` (it is `null` otherwise).
+  Drive motor directions are set there, once; positive power is forward on every wheel.
+- `TankDriving` is a leftover name: it is the mecanum TeleOp drive. Left stick Y = forward, right
+  stick X = turn, right/left trigger = strafe right/left. Speed presets are in `Constants`.
+- `TeleOp` uses gamepad 1 only. X = drive speed preset, A = turn speed preset, hold Y / B = intake
+  in / out, D-pad up = BRAKE/FLOAT. The Driver Station button guide is in `addControlsTelemetry()`;
+  update it with any button change.
+- `AutoDriving` moves by **time**, scaled for battery voltage. The code uses no encoders, IMU, or
+  odometry, so distances are only as good as `AUTO_INCHES_PER_SECOND` and `STRAFE_CORRECTION`.
+  Calibrate them with the `TuneAutoDriving` OpMode, forward first.
+- `Auto` drives forward, then strafes (`AUTO_FORWARD_INCHES`, `AUTO_STRAFE_INCHES`). During INIT,
+  X picks left and B picks right (default right).
 - `Vision` wraps a `VisionPortal` + `AprilTagProcessor`; it is optional and `null` when no webcam
-  is attached - check `robot.hasVision()`.
-- `Auto.java` is still the unmodified SDK sample (references `left_drive` / `right_drive`, which
-  are not in the robot configuration, and reads the gamepad). It is a placeholder, not a working
-  autonomous.
+  is attached - check `robot.hasVision()`. Nothing uses it for driving or aiming yet.
 
 ## Conventions
 
@@ -95,5 +106,5 @@ These rules are for Claude Code and replace the older mentorship policy.
 
 - Config-name mismatches throw at INIT - check `Constants` against the Control Hub configuration.
 - Loops in a `LinearOpMode` must check `opModeIsActive()` and should not block for long.
-- Gamepads do nothing during Autonomous.
+- Gamepads do nothing while Autonomous runs. They do work during its INIT, which `Auto` uses.
 - Motor direction belongs in one place (prefer `setDirection` at setup over negating powers).
