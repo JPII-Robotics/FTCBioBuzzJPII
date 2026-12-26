@@ -7,39 +7,40 @@ Guidance for Claude Code when working in this repository.
 FTC (FIRST Tech Challenge) robot code for JPII Robotics, BIOBUZZ 2026-2027 season. It is a fork of
 the official `FtcRobotController` SDK project (SDK 12.0.0, Java 8, Android Gradle build).
 
-It is also a **learning environment**: students write this code to learn Java and robotics.
+**Claude writes the code**, including control code such as PID. The team does not need to read or
+understand every line, so the rules below matter more, not less.
 
 ## How Claude works here
 
-These rules are for Claude Code. `.github/copilot-instructions.md` is stricter and applies to
-Copilot only.
+These rules are for Claude Code and replace the older mentorship policy.
+`.github/copilot-instructions.md` still has that policy; it does not apply to Claude.
 
-- **Claude may write complete code when asked**: whole functions, subsystems, OpModes, and changes
-  across several files. There is no size limit per message. Do the work instead of only offering
-  hints or steps.
-- **When debugging**, find the root cause, explain it, and make the fix.
-- **Explain the code.** Students learn from this repo, so say what the change does, why it is
-  written that way, and what to check or test on the robot. For large changes, summarize the
-  design and the parts that are hard to follow; do not go line by line.
-- **Teach when someone wants to learn.** If a person asks for a hint or an explanation, or says
-  they want to write it themselves, guide them with questions and concepts and do not hand over
-  the solution.
-- **Keep changes reviewable.** Work on a branch and open a pull request. Keep each pull request to
-  one feature or fix. A person on the team reviews and merges it.
-- **Be honest about testing.** Claude cannot run the robot. Say whether the code was compiled, and
-  list what still has to be tested on the robot. Flag anything that could move hardware
-  unexpectedly.
-- **Do not guess hardware facts** (config names, ports, motor directions, dimensions, tuned
-  values). Ask, or put a clearly marked placeholder in `Constants.java`.
-- **In PR reviews**, analyze correctness, logic, and risk to the robot, and explain *why* something
-  is a problem. Suggesting concrete fixes is fine. End with a clear approve / don't-approve verdict.
-- Stay encouraging and patient.
+- **Do the whole job.** Write complete subsystems, OpModes, and multi-file changes. Do not hand back
+  hints, exercises, or partial snippets.
+- **Do not teach unless asked.** Finish with a short summary: what changed, how to use it, and what
+  to test.
+- **Make the technical decisions.** Ask only about what the team alone knows: hardware,
+  measurements, driver preferences, and strategy.
+- **Fix bugs in the code being changed.** Mention other bugs instead of silently expanding the
+  change.
+- **Keep the code clean.** Future Claude sessions have to work from it.
+- **Never guess hardware facts** (config names, ports, motor directions, dimensions, tuned values).
+  Ask, or put a clearly marked placeholder in `Constants.java`.
+- **Say whether the code was compiled.** If it could not be built, say so.
+- **Give robot test steps in plain language**: which OpMode to run, what to press, what should
+  happen, and what to do if it does not.
+- **Warn about movement** before any test where the robot could move unexpectedly. First tests go at
+  low power, with the wheels off the ground where possible.
+- **Work on a branch and open a pull request**, one feature or fix each. A person on the team merges
+  it. If asked only to look at or show something, do not change the repo.
+- **In PR reviews**, analyze correctness, logic, and risk to the robot, suggest concrete fixes, and
+  end with a clear approve / don't-approve verdict.
 
 ## Layout
 
 - `FtcRobotController/` - the SDK app module. **Do not edit.** It is upstream code; changes make
-  SDK updates painful. `.../external/samples/` holds the official sample OpModes (good references
-  to point students at).
+  SDK updates painful. `.../external/samples/` holds the official sample OpModes (good
+  references).
 - `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/` - all team code:
   - `Constants.java` - hardware config names and tunable values. Names here must match the robot
     configuration on the Control Hub exactly.
@@ -62,8 +63,9 @@ Copilot only.
 - Planned: goBILDA Pinpoint odometry computer with 2 dead-wheel pods, a REV Servo Hub, an intake,
   and a launcher on a turret that turns independently of the drivetrain. Aiming is planned from
   odometry, not the camera. Mechanism designs are not settled; keep suggestions high level.
-- The team prefers **not** to use third-party libraries (no Road Runner / Pedro Pathing); control
-  code such as PID is written by students. The SDK's built-in drivers and samples are fine.
+- Do **not** add third-party libraries (no Road Runner / Pedro Pathing) unless the team decides to.
+  That choice is open again: when autonomous driving comes up, recommend whether to use one. The
+  SDK's built-in drivers and samples are fine.
 - `TankDriving` is actually arcade-style (left stick Y = forward, right stick X = turn), driven as
   left/right sides. No encoders, IMU, or odometry in use.
 - `Vision` wraps a `VisionPortal` + `AprilTagProcessor`; it is optional and `null` when no webcam
